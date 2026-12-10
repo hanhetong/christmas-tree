@@ -659,7 +659,32 @@
   buildTree();
 
   /* ================= 交互 ================= */
-  window.addEventListener("click", e => { burst(e.clientX, e.clientY); });
+  // iOS Safari 对 canvas 上的合成 click 不可靠：用 pointer/touch 事件直接触发，
+  // click 仅作桌面兜底，600ms 去重防止一次点击放两朵烟花。
+  let lastBurstAt = 0;
+  function fireBurst(x, y) {
+    const now = Date.now();
+    if (now - lastBurstAt < 600) return;
+    lastBurstAt = now;
+    burst(x, y);
+  }
+  function isMusicBtn(el) { return el && el.closest && el.closest("#musicBtn"); }
+  if (window.PointerEvent) {
+    window.addEventListener("pointerdown", e => {
+      if (isMusicBtn(e.target)) return;
+      fireBurst(e.clientX, e.clientY);
+    }, { passive: true });
+  } else {
+    window.addEventListener("touchstart", e => {
+      if (isMusicBtn(e.target)) return;
+      const t = e.touches[0];
+      if (t) fireBurst(t.clientX, t.clientY);
+    }, { passive: true });
+  }
+  window.addEventListener("click", e => {
+    if (isMusicBtn(e.target)) return;
+    fireBurst(e.clientX, e.clientY);
+  });
 
   /* 点击绽放的照片（内嵌） */
   const PHOTO_IMG = new Image();
