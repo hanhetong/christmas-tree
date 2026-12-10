@@ -676,30 +676,30 @@
       sparks.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
         life: rand(50, 95) | 0, age: 0, r: rand(1.4, 3.2), col });
     }
-    // 照片随烟花在点击处绽放：弹出 → 缓缓放大 → 淡出
-    photoBursts.push({ x, y, age: 0, life: 190, rot: rand(-0.08, 0.08) });
+    // 照片随烟花在点击处绽放：小幅弹出 → 短暂停留 → 快速淡出（约1.3秒）
+    photoBursts.push({ x, y, age: 0, life: 80, rot: rand(-0.08, 0.08) });
     if (photoBursts.length > 6) photoBursts.shift();
   }
 
   function drawPhotoBursts() {
     if (!PHOTO_IMG.complete || !PHOTO_IMG.naturalWidth) return;
     const aspect = PHOTO_IMG.naturalHeight / PHOTO_IMG.naturalWidth;
-    const baseW = Math.min(W, H) * 0.3;
+    const baseW = Math.min(W, H) * 0.16;
     for (let i = photoBursts.length - 1; i >= 0; i--) {
       const pb = photoBursts[i];
       pb.age++;
       if (pb.age > pb.life) { photoBursts.splice(i, 1); continue; }
       const t = pb.age / pb.life;
-      // 尺寸：前 12% 快速弹出（带回弹），之后缓缓放大到 1.6 倍
+      // 尺寸：前 15% 快速弹出（带回弹），只微微涨到 1.15 倍；30% 后即快速淡出
       let scale, alpha;
-      if (t < 0.12) {
-        const u = t / 0.12;
-        scale = 0.25 + 0.8 * (1 - Math.pow(1 - u, 3)); // 0.25 → 1.05
+      if (t < 0.15) {
+        const u = t / 0.15;
+        scale = 0.35 + 0.7 * (1 - Math.pow(1 - u, 3)); // 0.35 → 1.05
         alpha = u;
       } else {
-        const u = (t - 0.12) / 0.88;
-        scale = 1.05 - 0.05 * Math.exp(-u * 8) + u * 0.55; // 回弹到 1 再缓涨到 1.6
-        alpha = u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55;       // 后半程缓缓淡出
+        const u = (t - 0.15) / 0.85;
+        scale = 1.05 - 0.05 * Math.exp(-u * 8) + u * 0.1; // 回弹到 1，微涨到 1.15
+        alpha = u < 0.2 ? 1 : Math.pow(1 - (u - 0.2) / 0.8, 1.5); // 短暂停留后快速消失
       }
       const pw = baseW * scale, ph2 = pw * aspect;
       const drift = t * H * 0.03; // 轻微上浮
