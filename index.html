@@ -710,6 +710,77 @@
     const img = PHOTO_IMGS[(Math.random() * PHOTO_IMGS.length) | 0];
     photoBursts.push({ x, y, age: 0, life: 80, rot: rand(-0.08, 0.08), img });
     if (photoBursts.length > 6) photoBursts.shift();
+    fireworkSound();
+  }
+
+  /* ---- 烟花音效：咻——嘭！+ 噼啪余烬（WebAudio 合成，无外部文件） ---- */
+  let sfxCtx = null, sfxOut = null, noiseBuf = null;
+  function sfxReady() {
+    // 必须在用户手势同步栈内创建/解锁（burst 由 pointerdown 直接调用，满足）
+    if (!sfxCtx) {
+      sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sfxOut = sfxCtx.createGain();
+      sfxOut.gain.value = 0.5;
+      sfxOut.connect(sfxCtx.destination);
+      // 1 秒白噪声缓冲，反复复用
+      noiseBuf = sfxCtx.createBuffer(1, sfxCtx.sampleRate, sfxCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (sfxCtx.state === "suspended" || sfxCtx.state === "interrupted") sfxCtx.resume();
+    const buf = sfxCtx.createBuffer(1, 1, 22050);
+    const src = sfxCtx.createBufferSource();
+    src.buffer = buf; src.connect(sfxCtx.destination); src.start(0);
+    return sfxCtx.state !== "closed";
+  }
+  function noiseHit(t, dur, vol, f0, f1, type) {
+    const src = sfxCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.playbackRate.value = rand(0.9, 1.1);
+    const flt = sfxCtx.createBiquadFilter();
+    flt.type = type || "bandpass";
+    flt.frequency.setValueAtTime(f0, t);
+    flt.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    flt.Q.value = 0.9;
+    const g = sfxCtx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(sfxOut);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  function fireworkSound() {
+    try {
+      if (!sfxReady()) return;
+      const t0 = sfxCtx.currentTime + 0.01;
+      // 1) 升空哨音：短促上滑的"咻"
+      const wo = sfxCtx.createOscillator(), wg = sfxCtx.createGain();
+      wo.type = "sine";
+      wo.frequency.setValueAtTime(rand(500, 700), t0);
+      wo.frequency.exponentialRampToValueAtTime(rand(1500, 1900), t0 + 0.16);
+      wg.gain.setValueAtTime(0.0001, t0);
+      wg.gain.exponentialRampToValueAtTime(0.05, t0 + 0.05);
+      wg.gain.exponentialRampToValueAtTime(0.0003, t0 + 0.18);
+      wo.connect(wg); wg.connect(sfxOut);
+      wo.start(t0); wo.stop(t0 + 0.2);
+      // 2) 爆炸"嘭"：低频体 + 噪声冲击
+      const tb = t0 + 0.17;
+      const bo = sfxCtx.createOscillator(), bg = sfxCtx.createGain();
+      bo.type = "sine";
+      bo.frequency.setValueAtTime(rand(150, 190), tb);
+      bo.frequency.exponentialRampToValueAtTime(45, tb + 0.3);
+      bg.gain.setValueAtTime(0.55, tb);
+      bg.gain.exponentialRampToValueAtTime(0.0004, tb + 0.4);
+      bo.connect(bg); bg.connect(sfxOut);
+      bo.start(tb); bo.stop(tb + 0.45);
+      noiseHit(tb, 0.35, 0.4, 2600, 300, "lowpass");   // 爆炸主体
+      noiseHit(tb, 0.12, 0.22, 5000, 2500, "highpass"); // 起爆脆响
+      // 3) 噼啪余烬：随机散布的小爆点
+      const n = 10 + (Math.random() * 6) | 0;
+      for (let i = 0; i < n; i++) {
+        const tc = tb + 0.12 + Math.random() * 0.75;
+        noiseHit(tc, rand(0.02, 0.05), rand(0.04, 0.12), rand(2500, 6500), rand(1500, 3500), "bandpass");
+      }
+    } catch (err) { /* 音频不可用时静默跳过 */ }
   }
 
   function drawPhotoBursts() {
