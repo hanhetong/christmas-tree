@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>圣诞快乐 · Merry Christmas</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #060b1e; }
+  body {
+    font-family: "Georgia", "STSong", "SimSun", serif;
+    touch-action: manipulation; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+    position: fixed; inset: 0;
+  }
+  #scene { position: fixed; inset: 0; display: block; touch-action: manipulation; }
+
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(2,4,14,.6) 100%);
+  }
+
+  .greeting {
+    position: fixed; top: 5.5%; left: 0; right: 0;
+    text-align: center; pointer-events: none; z-index: 5;
+    animation: fadeDown 2.4s cubic-bezier(.22,.8,.3,1) .4s both;
+  }
+  .greeting h1 {
+    font-size: clamp(30px, 5.4vw, 62px);
+    font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+    font-style: italic; font-weight: 600; letter-spacing: .04em;
+    color: #fff6df;
+    text-shadow:
+      0 0 8px rgba(255,240,200,.9),
+      0 0 22px rgba(255,210,130,.65),
+      0 0 46px rgba(255,190,100,.4);
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 8px rgba(255,240,200,.9), 0 0 22px rgba(255,210,130,.65), 0 0 46px rgba(255,190,100,.4); }
+    50%      { text-shadow: 0 0 10px rgba(255,245,215,1), 0 0 30px rgba(255,220,150,.85), 0 0 60px rgba(255,200,110,.55); }
+  }
+  .greeting .divider {
+    margin-top: 14px; color: rgba(255, 226, 170, .75);
+    font-size: clamp(11px, 1.4vw, 15px); letter-spacing: .9em; text-indent: .9em;
+    text-shadow: 0 0 12px rgba(255, 220, 150, .5);
+  }
+  .greeting p {
+    margin-top: 10px; color: rgba(220, 232, 255, .82);
+    font-size: clamp(13px, 1.7vw, 17px); letter-spacing: .42em; text-indent: .42em;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hint {
+    position: fixed; left: 22px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5;
+    color: rgba(200, 215, 245, .5); font-size: 12.5px; letter-spacing: .18em;
+    pointer-events: none; animation: fadeDown 2s ease 1.4s both;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+
+  #musicBtn {
+    position: fixed; right: 22px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6;
+    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 220, 150, .35);
+    background: rgba(20, 30, 60, .45); color: #ffe6ad;
+    font-size: 13.5px; letter-spacing: .12em; backdrop-filter: blur(6px);
+    transition: all .25s ease; font-family: "Microsoft YaHei", sans-serif;
+    touch-action: manipulation;
+  }
+  #musicBtn:hover { background: rgba(60, 70, 110, .55); box-shadow: 0 0 18px rgba(255, 210, 120, .25); }
+  #musicBtn.on { border-color: rgba(255, 220, 150, .8); box-shadow: 0 0 22px rgba(255, 210, 120, .35); }
+
+  /* ---- 手机端适配（竖屏窄幅） ---- */
+  @media (max-width: 640px) {
+    .greeting { top: calc(4% + env(safe-area-inset-top)); }
+    .greeting h1 { font-size: clamp(30px, 9.6vw, 44px); }
+    .greeting .divider { margin-top: 8px; font-size: 11px; letter-spacing: .6em; text-indent: .6em; }
+    .greeting p { margin-top: 7px; font-size: 12px; letter-spacing: .22em; text-indent: .22em; }
+    .hint {
+      left: 0; right: 0; text-align: center;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+      font-size: 11px; letter-spacing: .1em;
+    }
+    #musicBtn {
+      right: 50%; transform: translateX(50%);
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      padding: 11px 26px; font-size: 14px;
+    }
+  }
+  /* 手机横屏（矮幅）：标题压缩，避免遮树 */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .greeting { top: 2.5%; }
+    .greeting h1 { font-size: clamp(20px, 4.5vh, 30px); }
+    .greeting .divider { display: none; }
+    .greeting p { margin-top: 4px; font-size: 11px; }
+    .hint { bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 10.5px; }
+    #musicBtn { bottom: calc(8px + env(safe-area-inset-bottom)); padding: 7px 14px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="greeting">
+  <h1>Merry Christmas</h1>
+  <div class="divider">❅ ❆ ❅</div>
+  <p>圣诞快乐 · 愿你的冬天有光有暖</p>
+</div>
+<div class="hint">✦ 点击屏幕任意处，烟花与照片一同绽放</div>
+<button id="musicBtn">♪ 播放音乐</button>
+
+<script>
+(function () {
+  "use strict";
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  let MOBILE = false; // 窄屏手机模式：减量渲染保帧率
+  const TAU = Math.PI * 2;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* ================= 预渲染贴图 ================= */
+  function makeSprite(size, painter) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    painter(c.getContext("2d"), size);
+    return c;
+  }
+  function glowSprite(r, g, b, coreWhite) {
+    return makeSprite(64, (x, s) => {
+      const gr = x.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+      const core = coreWhite ? "rgba(255,255,255,.95)" : `rgba(${r},${g},${b},.95)`;
+      gr.addColorStop(0, core);
+      gr.addColorStop(.22, `rgba(${r},${g},${b},.85)`);
+      gr.addColorStop(.55, `rgba(${r},${g},${b},.22)`);
+      gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = gr; x.fillRect(0, 0, s, s);
+    });
+  }
+  function ballSprite(r, g, b, striped) {
+    return makeSprite(96, (x, s) => {
+      const c = s/2, R = s*0.30;
+      let gr = x.createRadialGradient(c, c, R*0.3, c, c, s/2);
+      gr.addColorStop(0, `rgba(${r},${g},${b},.5)`);
+      gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = gr; x.fillRect(0, 0, s, s);
+      gr = x.createRadialGradient(c - R*0.35, c - R*0.4, R*0.1, c, c, R);
+      gr.addColorStop(0, "rgba(255,255,255,.95)");
+      gr.addColorStop(.35, `rgba(${Math.min(255,r+70)},${Math.min(255,g+70)},${Math.min(255,b+70)},1)`);
+      gr.addColorStop(1, `rgba(${r*0.5|0},${g*0.5|0},${b*0.5|0},1)`);
+      x.fillStyle = gr;
+      x.beginPath(); x.arc(c, c, R, 0, TAU); x.fill();
+      if (striped) {
+        // 糖霜斜纹彩球
+        x.save();
+        x.beginPath(); x.arc(c, c, R*0.98, 0, TAU); x.clip();
+        x.strokeStyle = "rgba(255,250,240,.75)";
+        x.lineWidth = s*0.045;
+        for (let k = -3; k <= 3; k++) {
+          x.beginPath();
+          x.moveTo(c - R + k*R*0.5, c - R*1.2);
+          x.lineTo(c + R*0.4 + k*R*0.5, c + R*1.2);
+          x.stroke();
+        }
+        x.restore();
+      } else {
+        x.strokeStyle = "rgba(255,240,200,.55)";
+        x.lineWidth = s*0.022;
+        x.beginPath(); x.ellipse(c, c + R*0.1, R*0.92, R*0.38, 0, 0.15, Math.PI - 0.15); x.stroke();
+      }
+      x.fillStyle = "rgba(255,255,255,.9)";
+      x.beginPath(); x.ellipse(c - R*0.38, c - R*0.42, R*0.16, R*0.10, -0.6, 0, TAU); x.fill();
+      x.fillStyle = "#e8c268";
+      x.fillRect(c - R*0.16, c - R - s*0.055, R*0.32, s*0.06);
+      x.strokeStyle = "#e8c268"; x.lineWidth = s*0.016;
+      x.beginPath(); x.arc(c, c - R - s*0.07, s*0.028, 0, TAU); x.stroke();
+    });
+  }
+  // 六角雪花贴图（近景大雪用）
+  function flakeSprite(seed) {
+    return makeSprite(72, (x, s) => {
+      const c = s/2;
+      x.strokeStyle = "rgba(255,255,255,.92)";
+      x.lineCap = "round";
+      x.shadowColor = "rgba(200,225,255,.8)";
+      x.shadowBlur = 4;
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3 + seed;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        x.lineWidth = 2.2;
+        x.beginPath(); x.moveTo(c, c); x.lineTo(c + dx*s*0.42, c + dy*s*0.42); x.stroke();
+        x.lineWidth = 1.5;
+        for (const f of [0.45, 0.7]) {
+          const bx = c + dx*s*0.42*f, by = c + dy*s*0.42*f;
+          const bl = s*0.13*(1.1-f);
+          for (const sgn of [-1, 1]) {
+            const ba = a + sgn*0.7;
+            x.beginPath(); x.moveTo(bx, by);
+            x.lineTo(bx + Math.cos(ba)*bl, by + Math.sin(ba)*bl); x.stroke();
+          }
+        }
+      }
+      x.fillStyle = "rgba(255,255,255,.95)";
+      x.beginPath(); x.arc(c, c, 2.4, 0, TAU); x.fill();
+    });
+  }
+  const SPR = {
+    leaf:  glowSprite(72, 205, 112, false),
+    leafD: glowSprite(30, 122, 66, false),
+    warm:  glowSprite(255, 208, 120, true),
+    red:   glowSprite(255, 110, 100, true),
+    ice:   glowSprite(150, 215, 255, true),
+    gold:  glowSprite(255, 235, 170, true),
+    snowW: glowSprite(235, 245, 255, true),
+    moon:  glowSprite(255, 244, 214, true),
+    spark: glowSprite(255, 240, 200, true),
+    ballRed:   ballSprite(225, 60, 60, false),
+    ballGold:  ballSprite(240, 190, 70, false),
+    ballBlue:  ballSprite(90, 150, 235, false),
+    ballCandy: ballSprite(235, 80, 90, true),
+    flake: [flakeSprite(0), flakeSprite(0.3), flakeSprite(0.6)]
+  };
+  /* ---------- 真实松枝贴图：主茎 + 两侧针叶 + 枝顶积雪 ---------- */
+  function branchSprite(dark) {
+    const c = document.createElement("canvas");
+    c.width = 176; c.height = 112;
+    const x = c.getContext("2d");
+    const ax = 10, ay = 50, tx = 166, ty = 64, cxq = 88, cyq = 42;
+    const q = f => {
+      const u = 1 - f;
+      return [u*u*ax + 2*u*f*cxq + f*f*tx, u*u*ay + 2*u*f*cyq + f*f*ty];
+    };
+    const qt = f => {
+      const u = 1 - f;
+      return Math.atan2(2*u*(cyq-ay) + 2*f*(ty-cyq), 2*u*(cxq-ax) + 2*f*(tx-cxq));
+    };
+    // 主茎
+    x.strokeStyle = "#3a2a18";
+    x.lineWidth = 3.4; x.lineCap = "round";
+    x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(cxq, cyq, tx, ty); x.stroke();
+    const greens = ["#1e7a3c", "#279148", "#1a6834", "#2f9e52"];
+    const N = 26;
+    // 先画下侧针叶（暗），再画上侧（亮），最后盖雪
+    for (const pass of [1, -1]) {
+      for (let i = 1; i <= N; i++) {
+        const f = i / N;
+        const [bx, by] = q(f);
+        const ta = qt(f);
+        const L = 30 * (1 - f * 0.72) + 5;
+        const na = ta + pass * (1.02 + Math.sin(i * 3.7) * 0.12);
+        x.strokeStyle = pass > 0 ? "#124a28" : greens[i % greens.length];
+        x.lineWidth = 2.6 * (1 - f * 0.45);
+        x.beginPath(); x.moveTo(bx, by);
+        x.lineTo(bx + Math.cos(na) * L, by + Math.sin(na) * L); x.stroke();
+        // 次级细针
+        const mx = bx + Math.cos(na) * L * 0.55, my = by + Math.sin(na) * L * 0.55;
+        x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(mx, my);
+        x.lineTo(mx + Math.cos(na + pass * 0.5) * L * 0.4, my + Math.sin(na + pass * 0.5) * L * 0.4);
+        x.stroke();
+      }
+    }
+    // ---- 雪盖：像一层厚雪压在针叶上表面 ----
+    // 先收集上侧针叶的"雪线"路径点（针叶根部到中段的上沿）
+    const snowPts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N;
+      const [bx, by] = q(f);
+      const ta = qt(f);
+      const L = 30 * (1 - f * 0.72) + 5;
+      const na = ta - (1.02 + Math.sin(i * 3.7) * 0.12);
+      // 雪覆盖针叶上侧 0~65% 段，外缘随长度收尖
+      snowPts.push({
+        x0: bx, y0: by - 2.2,
+        x1: bx + Math.cos(na) * L * 0.62, y1: by + Math.sin(na) * L * 0.62 - 2.2,
+        th: (7.5 + Math.sin(i * 2.3) * 2.2) * (1 - f * 0.55)
+      });
+    }
+    x.lineCap = "round"; x.lineJoin = "round";
+    // 雪盖主体：连通的一条起伏厚雪带（底部阴影 → 白色主体）
+    for (const pass of [0, 1]) {
+      for (let i = 0; i < snowPts.length; i++) {
+        const p = snowPts[i];
+        if (pass === 0) {
+          // 雪底淡蓝阴影，制造厚度
+          x.strokeStyle = "rgba(178,200,228,.55)";
+          x.lineWidth = p.th + 2.5;
+          x.beginPath(); x.moveTo(p.x0, p.y0 + 1.6); x.lineTo(p.x1, p.y1 + 1.6); x.stroke();
+        } else {
+          x.strokeStyle = "rgba(253,254,255,.97)";
+          x.lineWidth = p.th;
+          x.beginPath(); x.moveTo(p.x0, p.y0); x.lineTo(p.x1, p.y1); x.stroke();
+        }
+      }
+    }
+    // 相邻雪段之间补雪块，让雪带连续不断开
+    for (let i = 0; i < snowPts.length - 1; i++) {
+      const a = snowPts[i], b = snowPts[i + 1];
+      x.fillStyle = "rgba(253,254,255,.97)";
+      x.beginPath();
+      x.moveTo(a.x0, a.y0 - a.th * 0.4);
+      x.quadraticCurveTo((a.x0 + b.x0) / 2, Math.min(a.y0, b.y0) - (a.th + b.th) * 0.42, b.x0, b.y0 - b.th * 0.4);
+      x.lineTo(b.x0, b.y0 + b.th * 0.3);
+      x.quadraticCurveTo((a.x0 + b.x0) / 2, Math.max(a.y0, b.y0) + 2, a.x0, a.y0 + a.th * 0.3);
+      x.closePath(); x.fill();
+    }
+    // 主茎顶的厚雪线
+    x.strokeStyle = "rgba(253,254,255,.97)";
+    x.lineWidth = 5;
+    x.beginPath(); x.moveTo(ax + 2, ay - 3.8);
+    x.quadraticCurveTo(cxq, cyq - 5, tx - 10, ty - 3.4); x.stroke();
+    // 雪面零星高光点
+    x.fillStyle = "rgba(255,255,255,.9)";
+    for (let i = 2; i < snowPts.length; i += 4) {
+      const p = snowPts[i];
+      x.beginPath(); x.arc((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2 - p.th * 0.3, 1.3, 0, TAU); x.fill();
+    }
+    if (dark) {
+      x.globalCompositeOperation = "source-atop";
+      x.fillStyle = "rgba(5,12,22,.52)";
+      x.fillRect(0, 0, c.width, c.height);
+    }
+    return c;
+  }
+  SPR.branch = branchSprite(false);
+  SPR.branchD = branchSprite(true);
+
+  /* ---------- 立体挂饰：金属铃铛 / 水晶雪花 ---------- */
+  function bellSolidSprite() {
+    return makeSprite(112, (x, s) => {
+      const c = s / 2, by = c + 6; // 铃身中心
+      // 柔和暖光晕（灯照金属的感觉，不是贴纸描边）
+      let gr = x.createRadialGradient(c, by, 6, c, by, s * 0.48);
+      gr.addColorStop(0, "rgba(255,205,110,.4)");
+      gr.addColorStop(1, "rgba(255,205,110,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, s, s);
+      // 挂绳
+      x.strokeStyle = "#c9a24e"; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(c, by - 40); x.lineTo(c, by - 26); x.stroke();
+      // 铃身：金属渐变（左上亮右下暗）
+      const bellPath = () => {
+        x.beginPath();
+        x.moveTo(c - 19, by + 15);
+        x.quadraticCurveTo(c - 17, by - 2, c - 11, by - 11);
+        x.quadraticCurveTo(c - 7, by - 19, c, by - 19);
+        x.quadraticCurveTo(c + 7, by - 19, c + 11, by - 11);
+        x.quadraticCurveTo(c + 17, by - 2, c + 19, by + 15);
+        x.closePath();
+      };
+      gr = x.createLinearGradient(c - 19, by - 19, c + 19, by + 15);
+      gr.addColorStop(0, "#ffefc0");
+      gr.addColorStop(.35, "#f3c86e");
+      gr.addColorStop(.7, "#c8923a");
+      gr.addColorStop(1, "#8a5c1c");
+      bellPath(); x.fillStyle = gr; x.fill();
+      // 铃口：椭圆开口，内壁暗
+      x.fillStyle = "#6e4812";
+      x.beginPath(); x.ellipse(c, by + 15, 19, 5.5, 0, 0, TAU); x.fill();
+      x.strokeStyle = "#e8bd6a"; x.lineWidth = 2;
+      x.beginPath(); x.ellipse(c, by + 15, 19, 5.5, 0, 0, Math.PI); x.stroke();
+      // 铃锤（金属小球）
+      gr = x.createRadialGradient(c - 1.5, by + 19, 0.5, c, by + 20.5, 5);
+      gr.addColorStop(0, "#ffe9b0"); gr.addColorStop(1, "#9a6a20");
+      x.fillStyle = gr;
+      x.beginPath(); x.arc(c, by + 20.5, 4.4, 0, TAU); x.fill();
+      // 铃身高光弧
+      x.strokeStyle = "rgba(255,250,230,.85)"; x.lineWidth = 2.4; x.lineCap = "round";
+      x.beginPath();
+      x.moveTo(c - 11, by + 6);
+      x.quadraticCurveTo(c - 13, by - 6, c - 6, by - 14);
+      x.stroke();
+      // 顶部红蝴蝶结
+      x.fillStyle = "#c23a33";
+      x.beginPath(); x.ellipse(c - 6, by - 24, 6, 4, -0.5, 0, TAU); x.fill();
+      x.beginPath(); x.ellipse(c + 6, by - 24, 6, 4, 0.5, 0, TAU); x.fill();
+      x.fillStyle = "#8e2620";
+      x.beginPath(); x.arc(c, by - 24, 2.6, 0, TAU); x.fill();
+    });
+  }
+  function flakeSolidSprite() {
+    return makeSprite(112, (x, s) => {
+      const c = s / 2;
+      let gr = x.createRadialGradient(c, c, 4, c, c, s * 0.48);
+      gr.addColorStop(0, "rgba(190,225,255,.35)");
+      gr.addColorStop(1, "rgba(190,225,255,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, s, s);
+      // 挂绳
+      x.strokeStyle = "#c9a24e"; x.lineWidth = 1.8;
+      x.beginPath(); x.moveTo(c, c - 44); x.lineTo(c, c - 28); x.stroke();
+      x.lineCap = "round";
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3 - Math.PI / 2;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        // 冰晶主枝：银白渐变粗枝
+        const lg = x.createLinearGradient(c, c, c + dx * 27, c + dy * 27);
+        lg.addColorStop(0, "#ffffff");
+        lg.addColorStop(.6, "#dbeafe");
+        lg.addColorStop(1, "#9cc4e8");
+        x.strokeStyle = lg; x.lineWidth = 4.4;
+        x.beginPath(); x.moveTo(c, c); x.lineTo(c + dx * 27, c + dy * 27); x.stroke();
+        // 侧枝
+        x.lineWidth = 2.6;
+        for (const f of [0.5, 0.75]) {
+          const bx = c + dx * 27 * f, by2 = c + dy * 27 * f;
+          for (const sgn of [-1, 1]) {
+            const ba = a + sgn * 0.75;
+            x.beginPath(); x.moveTo(bx, by2);
+            x.lineTo(bx + Math.cos(ba) * 8, by2 + Math.sin(ba) * 8); x.stroke();
+          }
+        }
+        // 主枝白色高光芯
+        x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 1.4;
+        x.beginPath(); x.moveTo(c, c); x.lineTo(c + dx * 24, c + dy * 24); x.stroke();
+      }
+      // 中心冰珠
+      gr = x.createRadialGradient(c - 1.5, c - 1.5, 0.5, c, c, 5.5);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#a8cbe8");
+      x.fillStyle = gr;
+      x.beginPath(); x.arc(c, c, 5, 0, TAU); x.fill();
+    });
+  }
+  SPR.bellGlow = bellSolidSprite();
+  SPR.flakeGlow = flakeSolidSprite();
+  const DECOR_SPR = [SPR.bellGlow, SPR.flakeGlow];
+
+  const LIGHT_SPR = [SPR.warm, SPR.warm, SPR.red, SPR.gold, SPR.ice];
+  const BALL_SPR  = [SPR.ballRed, SPR.ballGold, SPR.ballBlue, SPR.ballCandy];
+
+  /* ================= 场景数据 ================= */
+  let bgStars = [], snow = [], tree = [], sparks = [], dust = [], groundSpark = [];
+  let mwStars = [], clouds = [], farPines = [];
+  let rot = 0, time = 0;
+  let cornerL = null, cornerR = null;
+  let shoot = null, shootTimer = rand(3, 7);
+  const G = { cx: 0, baseY: 0, baseR: 0, treeH: 0, scaleK: 1 }; // 每帧几何
+
+  const WIRE_TURNS = 7;
+  function wireAng(t) { return t * Math.PI * 2 * WIRE_TURNS; }
+
+  /* 亮度预计算变体：避免每帧 ctx.filter 的性能开销，也避免明暗切换跳变 */
+  function dimVariant(src, k) {
+    const c = document.createElement("canvas");
+    c.width = src.width; c.height = src.height;
+    const x = c.getContext("2d");
+    x.filter = `brightness(${k})`;
+    x.drawImage(src, 0, 0);
+    return c;
+  }
+  const BRANCH_LEVELS = [];
+  for (let i = 0; i < 8; i++) BRANCH_LEVELS.push(dimVariant(SPR.branch, 0.5 + i * (0.5 / 7)));
+
+  function buildTree() {
+    tree = [];
+    // 外层长松枝：构成树的轮廓，枝尖下垂
+    for (let i = 0; i < 430; i++) {
+      const t = Math.pow(Math.random(), 0.85);
+      tree.push({
+        t, rf: (1 - t) * rand(0.12, 0.34), a: rand(0, TAU),
+        kind: 5,
+        lenF: (1 - t * 0.8) * rand(0.82, 1.05),
+        droop: rand(0.10, 0.24) * (1 - t * 0.35), tilt: rand(-0.2, 0.2),
+        phase: rand(0, TAU), sp: rand(0.5, 1.5), ci: 0, size: 0
+      });
+    }
+    // 内层短枝：填满树芯，正面看中间不再空
+    for (let i = 0; i < 420; i++) {
+      const t = Math.pow(Math.random(), 0.9);
+      tree.push({
+        t, rf: (1 - t) * rand(0.0, 0.45), a: rand(0, TAU),
+        kind: 5,
+        lenF: (1 - t * 0.75) * rand(0.3, 0.62),
+        droop: rand(0.08, 0.2), tilt: rand(-0.25, 0.25),
+        phase: rand(0, TAU), sp: rand(0.5, 1.5), ci: 0, size: 0
+      });
+    }
+    // 中心立柱枝：几乎朝观察者/背向生长，投影后短而密，专补中缝
+    for (let i = 0; i < 130; i++) {
+      const t = Math.pow(Math.random(), 0.9);
+      tree.push({
+        t, rf: (1 - t) * rand(0.0, 0.1), a: rand(0, TAU),
+        kind: 5,
+        lenF: (1 - t * 0.7) * rand(0.35, 0.6),
+        droop: rand(0.25, 0.5), tilt: rand(-0.3, 0.3),  // 大下垂角：投影后向下垂，填充纵向
+        phase: rand(0, TAU), sp: rand(0.5, 1.5), ci: 0, size: 0
+      });
+    }
+    // 彩灯灯泡：精确挂在灯线上，五色循环
+    for (let i = 0; i < 96; i++) {
+      const t = 0.03 + (i / 96) * 0.94;
+      tree.push({
+        t, rf: (1 - t) * 1.01, a: wireAng(t),
+        kind: 1, size: rand(3.6, 5.6), phase: rand(0, TAU), sp: rand(1.5, 3.5),
+        ci: i % LIGHT_SPR.length
+      });
+    }
+    // 大彩球：挂在枝叶外缘
+    for (let i = 0; i < 36; i++) {
+      const t = rand(0.06, 0.9);
+      tree.push({
+        t, rf: (1 - t) * rand(0.88, 1.0), a: rand(0, TAU),
+        kind: 2, size: rand(8, 13), phase: rand(0, TAU), sp: rand(0.6, 1.2),
+        ci: (Math.random() * BALL_SPR.length) | 0
+      });
+    }
+    // 参考图风格：密密麻麻的小彩球铺满整棵树（金/红为主）
+    for (let i = 0; i < 340; i++) {
+      const t = Math.pow(Math.random(), 0.85) * 0.96;
+      const r = Math.random();
+      tree.push({
+        t, rf: (1 - t) * rand(0.35, 1.02), a: rand(0, TAU),
+        kind: 6, size: rand(2.2, 4.2), phase: rand(0, TAU), sp: rand(0.6, 1.2),
+        ci: r < 0.45 ? 1 : (r < 0.75 ? 0 : (r < 0.9 ? 3 : 2)) // 金45% 红30% 糖纹15% 蓝10%
+      });
+    }
+    // 发光线条挂饰：铃铛与雪花
+    for (let i = 0; i < 10; i++) {
+      const t = 0.12 + (i / 10) * 0.72;
+      tree.push({
+        t, rf: (1 - t) * rand(0.9, 1.0), a: rand(0, TAU),
+        kind: 7, size: rand(20, 30), phase: rand(0, TAU), sp: rand(0.6, 1.2),
+        ci: i % 2
+      });
+    }
+    // 环绕树的魔法光尘
+    dust = [];
+    for (let i = 0; i < 42; i++) {
+      dust.push({ a: rand(0, TAU), rr: rand(0.7, 1.5), h: Math.random(),
+        vy: rand(0.02, 0.06), sway: rand(0.3, 1), phase: rand(0, TAU),
+        size: rand(1.2, 2.6), ci: Math.random() < 0.6 ? 0 : 1 });
+    }
+    // 地面雪光碎钻
+    groundSpark = [];
+    for (let i = 0; i < 26; i++) {
+      groundSpark.push({ ox: rand(-1, 1), oy: rand(-0.35, 0.5),
+        phase: rand(0, TAU), sp: rand(1, 3), r: rand(0.7, 1.6) });
+    }
+  }
+
+  function buildAmbient() {
+    bgStars = [];
+    const n = Math.min(170, (W * H / 8500) | 0);
+    for (let i = 0; i < n; i++) {
+      bgStars.push({ x: Math.random() * W, y: Math.random() * H * 0.72,
+        r: rand(0.4, 1.5), phase: rand(0, TAU), sp: rand(0.4, 1.6),
+        big: Math.random() < 0.08 });
+    }
+    // 银河星带：沿斜向带状聚集的细小暗星
+    mwStars = [];
+    for (let i = 0; i < 150; i++) {
+      const u = Math.random();
+      const bx = W * (0.05 + u * 0.9);
+      const by = H * (0.42 - u * 0.3);
+      const spread = H * 0.055;
+      const g1 = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+      mwStars.push({ x: bx + g1 * spread * 0.6, y: by + g1 * spread,
+        r: rand(0.3, 0.9), a: rand(0.12, 0.4), phase: rand(0, TAU), sp: rand(0.3, 1) });
+    }
+    // 缓慢漂移的夜云（半透明长条软云）
+    clouds = [];
+    for (let i = 0; i < 4; i++) {
+      clouds.push({ x: Math.random() * W, y: H * rand(0.1, 0.42),
+        w: W * rand(0.22, 0.4), h: H * rand(0.025, 0.05),
+        v: rand(0.04, 0.12) * (i % 2 ? 1 : -1), a: rand(0.05, 0.1) });
+    }
+    // 远景雪松林：两排高低错落的剪影（远排淡蓝、近排深蓝）
+    farPines = [];
+    for (let i = 0; i < 26; i++) {
+      const side = Math.random();
+      // 避开树正后方中央，集中在两翼
+      let px = side < 0.5 ? rand(0, 0.3) : rand(0.7, 1);
+      if (Math.random() < 0.25) px = rand(0.3, 0.7);
+      farPines.push({ x: px * W, h: rand(0.05, 0.12), w: rand(0.5, 0.75),
+        far: Math.random() < 0.55, snow: Math.random() < 0.7 });
+    }
+    farPines.sort((a, b) => (b.far - a.far) || (a.h - b.h));
+    snow = [];
+    const m = Math.min(MOBILE ? 240 : 420, (W / (MOBILE ? 2.2 : 3.2)) | 0); // 鹅毛大雪；手机减量保帧率
+    for (let i = 0; i < m; i++) {
+      snow.push({ x: Math.random() * W, y: Math.random() * H,
+        r: rand(0.7, 2.8), vy: rand(0.4, 1.6), sway: rand(0.3, 1.2),
+        phase: rand(0, TAU), depth: Math.random(),
+        rot: rand(0, TAU), vr: rand(-0.01, 0.01), fi: (Math.random() * 3) | 0 });
+    }
+    buildCorners();
+  }
+
+  /* ---------- 前景松枝框景（静态离屏，一次绘制） ---------- */
+  function paintBranch(x, x0, y0, ang, len, w, depth) {
+    const x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len;
+    x.strokeStyle = "#0b2418";
+    x.lineWidth = w; x.lineCap = "round";
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+    const needles = Math.max(6, len / 5 | 0);
+    for (let i = 1; i <= needles; i++) {
+      const f = i / needles;
+      const bx = x0 + (x1 - x0) * f, by = y0 + (y1 - y0) * f;
+      const nl = len * 0.16 * (1.15 - f * 0.5);
+      for (const sgn of [-1, 1]) {
+        const na = ang + sgn * 1.05;
+        x.strokeStyle = depth > 0 ? "#123524" : "#0e2c1d";
+        x.lineWidth = Math.max(1, w * 0.4);
+        x.beginPath(); x.moveTo(bx, by);
+        x.lineTo(bx + Math.cos(na) * nl, by + Math.sin(na) * nl); x.stroke();
+        if (sgn === -1 && Math.random() < 0.5) {
+          x.strokeStyle = "rgba(235,244,255,.55)";
+          x.lineWidth = Math.max(1, w * 0.3);
+          x.beginPath();
+          x.moveTo(bx + Math.cos(na) * nl * 0.3, by + Math.sin(na) * nl * 0.3 - 1);
+          x.lineTo(bx + Math.cos(na) * nl * 0.85, by + Math.sin(na) * nl * 0.85 - 1);
+          x.stroke();
+        }
+      }
+    }
+    if (depth > 0) {
+      paintBranch(x, x0 + (x1-x0)*0.45, y0 + (y1-y0)*0.45, ang - 0.55, len*0.55, w*0.6, depth-1);
+      paintBranch(x, x0 + (x1-x0)*0.7, y0 + (y1-y0)*0.7, ang + 0.5, len*0.5, w*0.6, depth-1);
+    }
+  }
+  function buildCorners() {
+    const cw = Math.max(MOBILE ? 110 : 200, W * (MOBILE ? 0.2 : 0.26)) | 0,
+          ch = Math.max(MOBILE ? 100 : 160, H * (MOBILE ? 0.16 : 0.24)) | 0;
+    cornerL = document.createElement("canvas");
+    cornerL.width = cw; cornerL.height = ch;
+    const x = cornerL.getContext("2d");
+    paintBranch(x, -10, ch + 10, -0.62, cw * 0.85, 7, 2);
+    paintBranch(x, -10, ch * 0.55, -0.15, cw * 0.6, 5, 1);
+    for (const [fx, fy] of [[0.32, 0.52], [0.55, 0.34], [0.72, 0.22]]) {
+      const gx = cw * fx, gy = ch * fy;
+      const gr = x.createRadialGradient(gx, gy, 0, gx, gy, 16);
+      gr.addColorStop(0, "rgba(255,235,180,.95)");
+      gr.addColorStop(.4, "rgba(255,200,110,.4)");
+      gr.addColorStop(1, "rgba(255,200,110,0)");
+      x.fillStyle = gr;
+      x.beginPath(); x.arc(gx, gy, 16, 0, TAU); x.fill();
+    }
+    cornerR = document.createElement("canvas");
+    cornerR.width = cw; cornerR.height = ch;
+    const xr = cornerR.getContext("2d");
+    xr.translate(cw, 0); xr.scale(-1, 1);
+    xr.drawImage(cornerL, 0, 0);
+  }
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    MOBILE = W < 640;
+    DPR = Math.min(MOBILE ? 1.75 : 2, window.devicePixelRatio || 1);
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildAmbient();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  buildTree();
+
+  /* ================= 交互 ================= */
+  window.addEventListener("click", e => { burst(e.clientX, e.clientY); });
+
+  /* 点击绽放的照片（内嵌） */
+  const PHOTO_IMG = new Image();
+  PHOTO_IMG.src = "data:image/jpeg;base64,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";
+  let photoBursts = [];
+
+  const FIRE_COLORS = [[255,215,130],[255,120,110],[140,235,160],[160,215,255],[255,255,255]];
+  function burst(x, y) {
+    const col = FIRE_COLORS[(Math.random() * FIRE_COLORS.length) | 0];
+    const n = 72;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * TAU + rand(-0.1, 0.1);
+      const v = rand(1.2, 5.4);
+      sparks.push({ x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+        life: rand(50, 95) | 0, age: 0, r: rand(1.4, 3.2), col });
+    }
+    // 照片随烟花在点击处绽放：弹出 → 缓缓放大 → 淡出
+    photoBursts.push({ x, y, age: 0, life: 190, rot: rand(-0.08, 0.08) });
+    if (photoBursts.length > 6) photoBursts.shift();
+  }
+
+  function drawPhotoBursts() {
+    if (!PHOTO_IMG.complete || !PHOTO_IMG.naturalWidth) return;
+    const aspect = PHOTO_IMG.naturalHeight / PHOTO_IMG.naturalWidth;
+    const baseW = Math.min(W, H) * 0.3;
+    for (let i = photoBursts.length - 1; i >= 0; i--) {
+      const pb = photoBursts[i];
+      pb.age++;
+      if (pb.age > pb.life) { photoBursts.splice(i, 1); continue; }
+      const t = pb.age / pb.life;
+      // 尺寸：前 12% 快速弹出（带回弹），之后缓缓放大到 1.6 倍
+      let scale, alpha;
+      if (t < 0.12) {
+        const u = t / 0.12;
+        scale = 0.25 + 0.8 * (1 - Math.pow(1 - u, 3)); // 0.25 → 1.05
+        alpha = u;
+      } else {
+        const u = (t - 0.12) / 0.88;
+        scale = 1.05 - 0.05 * Math.exp(-u * 8) + u * 0.55; // 回弹到 1 再缓涨到 1.6
+        alpha = u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55;       // 后半程缓缓淡出
+      }
+      const pw = baseW * scale, ph2 = pw * aspect;
+      const drift = t * H * 0.03; // 轻微上浮
+      ctx.save();
+      ctx.translate(pb.x, pb.y - drift);
+      ctx.rotate(pb.rot * (1 - t * 0.5));
+      ctx.globalAlpha = Math.max(0, alpha);
+      // 暖金光晕（绽放感）
+      ctx.globalCompositeOperation = "lighter";
+      const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, pw * 0.85);
+      gl.addColorStop(0, `rgba(255,220,140,${0.22 * alpha})`);
+      gl.addColorStop(1, "rgba(255,220,140,0)");
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.arc(0, 0, pw * 0.85, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      // 白色相纸边框 + 圆角照片
+      const bw = pw * 0.045;
+      ctx.fillStyle = "rgba(250,250,248,.96)";
+      roundRectPath(-pw / 2 - bw, -ph2 / 2 - bw, pw + bw * 2, ph2 + bw * 2, pw * 0.05);
+      ctx.fill();
+      ctx.save();
+      roundRectPath(-pw / 2, -ph2 / 2, pw, ph2, pw * 0.03);
+      ctx.clip();
+      ctx.drawImage(PHOTO_IMG, -pw / 2, -ph2 / 2, pw, ph2);
+      ctx.restore();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ================= 绘制辅助 ================= */
+  function drawSprite(spr, x, y, size, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(spr, x - size / 2, y - size / 2, size, size);
+  }
+  function project(t, rf, a) {
+    const r = rf * G.baseR;
+    const ang = a + rot;
+    const z = Math.sin(ang) * r;
+    const x3 = Math.cos(ang) * r;
+    const s = 2.6 / (2.6 + z / G.baseR);
+    return { x: G.cx + x3 * s, y: G.baseY - t * G.treeH, z, s };
+  }
+
+  function drawStarTopper(cx, cy, R, pulse) {
+    // 缓慢旋转的八向光芒
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.rotate(time * 0.18);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      const L = R * (i % 2 === 0 ? 3.4 : 2.2) * (1 + pulse * 0.25);
+      const lg = ctx.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L);
+      lg.addColorStop(0, "rgba(255,240,200,.5)");
+      lg.addColorStop(1, "rgba(255,240,200,0)");
+      ctx.strokeStyle = lg; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L); ctx.stroke();
+    }
+    ctx.restore();
+    // ---- 立体多面体星（伯利恒之星）：真实 3D 网格 + 逐面光照 ----
+    // 网格：5 个长角尖 + 5 个短谷点 + 前后两个中心顶点，每个角由两个折面组成
+    // 绕竖轴匀速自转：网格前后对称（双凸尖峰+四棱锥角），任何角度都保持立体星形
+    const spin = time * 0.55;
+    const tilt = 0.1 * Math.sin(time * 0.3 + 1); // 轻微俯仰
+    const cs = Math.cos(spin), sn = Math.sin(spin);
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    const proj = (vx, vy, vz) => {
+      // 绕 Y 轴旋转
+      let x3 = vx * cs + vz * sn;
+      let z3 = -vx * sn + vz * cs;
+      // 绕 X 轴微俯仰
+      let y3 = vy * ct - z3 * st;
+      z3 = vy * st + z3 * ct;
+      const per = 3.2 / (3.2 + z3); // 透视
+      return [cx + x3 * R * per, cy + y3 * R * per, z3];
+    };
+    // 轮廓点：长角 1.0，谷点 0.42
+    const ring = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? 1.0 : 0.42;
+      ring.push([Math.cos(a) * rr, Math.sin(a) * rr, 0]);
+    }
+    const CF = [0, 0, -0.52]; // 前中心尖峰：明显凸出
+    const CB = [0, 0, 0.52];  // 后中心尖峰：背面同样凸出
+    // 每个角一条隆起脊点（角方向 0.52 半径处，向前/后隆起）→ 角是四棱锥
+    const ridgeF = [], ridgeB = [];
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+      ridgeF.push([Math.cos(a) * 0.52, Math.sin(a) * 0.52, -0.30]);
+      ridgeB.push([Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0.30]);
+    }
+    // 组装折面：每个角 4 个折面（左右棱面 + 左右根面），前后共 40 面
+    const faces = [];
+    for (let i = 0; i < 5; i++) {
+      const T = ring[i * 2];                    // 角尖
+      const VL = ring[(i * 2 + 9) % 10];        // 左谷
+      const VR = ring[(i * 2 + 1) % 10];        // 右谷
+      const MF = ridgeF[i], MB = ridgeB[i];
+      // 前面：角尖两棱面 + 脊点到中心两根面
+      faces.push([VL, T, MF, 1]);
+      faces.push([T, VR, MF, 1]);
+      faces.push([VL, MF, CF, 1]);
+      faces.push([MF, VR, CF, 1]);
+      // 后面镜像
+      faces.push([T, VL, MB, -1]);
+      faces.push([VR, T, MB, -1]);
+      faces.push([MF, VL, CB, -1]);
+      faces.push([VR, MF, CB, -1]);
+    }
+    // 谷点之间补面（中心到相邻谷点，封住角与角之间的凹谷）
+    for (let i = 0; i < 5; i++) {
+      const VR = ring[(i * 2 + 1) % 10];
+      const NL = ring[(i * 2 + 2) % 10]; // 下一角左侧即同一谷点两侧
+      faces.push([VR, NL, CF, 1]);
+      faces.push([NL, VR, CB, -1]);
+    }
+    // 变换 + 光照 + 排序
+    const L = [-0.45, -0.6, -0.66]; // 光源（左上前）
+    const Ll = Math.hypot(L[0], L[1], L[2]);
+    L[0] /= Ll; L[1] /= Ll; L[2] /= Ll;
+    const drawFaces = [];
+    for (const [va, vb, vc, side] of faces) {
+      const pa = proj(va[0], va[1], va[2]);
+      const pb = proj(vb[0], vb[1], vb[2]);
+      const pc = proj(vc[0], vc[1], vc[2]);
+      // 世界坐标法线（旋转后）
+      const rotV = v => {
+        const x3 = v[0] * cs + v[2] * sn;
+        const z3 = -v[0] * sn + v[2] * cs;
+        const y3 = v[1] * ct - z3 * st;
+        return [x3, y3, v[1] * st + z3 * ct];
+      };
+      const ra = rotV(va), rb = rotV(vb), rc = rotV(vc);
+      const u = [rb[0]-ra[0], rb[1]-ra[1], rb[2]-ra[2]];
+      const w = [rc[0]-ra[0], rc[1]-ra[1], rc[2]-ra[2]];
+      let n = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
+      const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+      n = [n[0]/nl, n[1]/nl, n[2]/nl];
+      if (n[2] > 0) continue; // 背面剔除
+      const diff = Math.max(0, -(n[0]*L[0] + n[1]*L[1] + n[2]*L[2]));
+      const zAvg = (pa[2] + pb[2] + pc[2]) / 3;
+      drawFaces.push({ pa, pb, pc, diff, zAvg });
+    }
+    drawFaces.sort((a, b) => b.zAvg - a.zAvg);
+    // 发光底层（保持原有光晕）
+    ctx.save();
+    ctx.shadowColor = "rgba(255,220,130,.95)";
+    ctx.shadowBlur = 30 + pulse * 22;
+    ctx.fillStyle = "rgba(255,225,150,.9)";
+    ctx.beginPath();
+    let first = true;
+    for (let i = 0; i < 10; i++) {
+      const pp = proj(ring[i][0], ring[i][1], ring[i][2]);
+      first ? ctx.moveTo(pp[0], pp[1]) : ctx.lineTo(pp[0], pp[1]);
+      first = false;
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // 逐面着色：内透暖光 + 受光明暗（灯笼纸面感）
+    for (const f of drawFaces) {
+      const k = 0.88 + f.diff * 0.3; // 面亮度（再提亮一档，背光面也发光）
+      const rr = Math.min(255, 255 * k + 32) | 0;
+      const gg = Math.min(255, 230 * k + 28) | 0;
+      const bb = Math.min(255, 165 * k + 14) | 0;
+      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+      ctx.beginPath();
+      ctx.moveTo(f.pa[0], f.pa[1]);
+      ctx.lineTo(f.pb[0], f.pb[1]);
+      ctx.lineTo(f.pc[0], f.pc[1]);
+      ctx.closePath(); ctx.fill();
+      // 深色棱线（参考图的骨架线）
+      ctx.strokeStyle = "rgba(150,108,45,.7)";
+      ctx.lineWidth = Math.max(0.7, R * 0.04);
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+    // 中心尖峰高光（凸起的顶点反光）
+    const apex = proj(0, 0, -0.52);
+    ctx.globalCompositeOperation = "lighter";
+    drawSprite(SPR.spark, apex[0], apex[1], R * 0.55 * (1 + pulse * 0.2), 0.8);
+    // 环绕小星尘
+    for (let i = 0; i < 3; i++) {
+      const a = time * (0.7 + i * 0.23) + i * 2.1;
+      const rr = R * (1.9 + 0.4 * Math.sin(time + i));
+      drawSprite(SPR.spark, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.55,
+        7 + 3 * Math.sin(time * 2 + i), 0.7);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawGift(x, y, w, h, body, bodyDark, ribbon, dotted) {
+    // 精美 3D 礼盒：盒身 + 外沿盒盖 + 缎面缎带 + 双环蝴蝶结 + 礼物吊牌 + 盖顶积雪
+    const d = w * 0.24, dy = d * 0.55;
+    const o = w * 0.05;                 // 盒盖外沿
+    const lidH = h * 0.24;              // 盒盖高度
+    const x0 = x - w / 2, x1 = x + w / 2;
+    const yT = y - h, yB = y;
+    const rbW = w * 0.15;               // 缎带宽
+    const sat = (a, b) => {             // 缎面光泽渐变
+      const g = ctx.createLinearGradient(a, 0, b, 0);
+      g.addColorStop(0, shadeHex(ribbon, 0.72));
+      g.addColorStop(.3, shadeHex(ribbon, 1.18));
+      g.addColorStop(.5, ribbon);
+      g.addColorStop(.75, shadeHex(ribbon, 1.3));
+      g.addColorStop(1, shadeHex(ribbon, 0.78));
+      return g;
+    };
+    ctx.save();
+    // 落地软影（核心 + 外晕两层）
+    ctx.fillStyle = "rgba(10,16,40,.16)";
+    ctx.beginPath(); ctx.ellipse(x + d * 0.4, yB + 2, w * 0.8, w * 0.15, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(10,16,40,.3)";
+    ctx.beginPath(); ctx.ellipse(x + d * 0.35, yB + 1.5, w * 0.58, w * 0.1, 0, 0, TAU); ctx.fill();
+
+    // ---- 盒身右侧面（暗，带渐变） ----
+    const sideG = ctx.createLinearGradient(x1, 0, x1 + d, 0);
+    sideG.addColorStop(0, bodyDark);
+    sideG.addColorStop(1, shadeHex(bodyDark, 0.8));
+    ctx.fillStyle = sideG;
+    ctx.beginPath();
+    ctx.moveTo(x1, yT + lidH); ctx.lineTo(x1 + d, yT + lidH - dy);
+    ctx.lineTo(x1 + d, yB - dy); ctx.lineTo(x1, yB);
+    ctx.closePath(); ctx.fill();
+    // 侧面竖向缎带
+    ctx.fillStyle = shadeHex(ribbon, 0.7);
+    ctx.beginPath();
+    ctx.moveTo(x1 + d * 0.36, yT + lidH - dy * 0.36); ctx.lineTo(x1 + d * 0.64, yT + lidH - dy * 0.64);
+    ctx.lineTo(x1 + d * 0.64, yB - dy * 0.64); ctx.lineTo(x1 + d * 0.36, yB - dy * 0.36);
+    ctx.closePath(); ctx.fill();
+
+    // ---- 盒身正面 ----
+    const fg = ctx.createLinearGradient(x0, yT, x1, yB);
+    fg.addColorStop(0, shadeHex(body, 1.08));
+    fg.addColorStop(.45, body);
+    fg.addColorStop(1, shadeHex(body, 0.8));
+    ctx.fillStyle = fg;
+    ctx.fillRect(x0, yT + lidH, w, h - lidH);
+    // 包装纸纹理：圆点 / 斜纹 + 斜向光泽
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, yT + lidH, w, h - lidH); ctx.clip();
+    if (dotted) {
+      ctx.fillStyle = "rgba(255,255,255,.22)";
+      for (let ry = 0; ry < 3; ry++) for (let rx = 0; rx < 4; rx++) {
+        ctx.beginPath();
+        ctx.arc(x0 + w * 0.13 + rx * w * 0.24 + (ry % 2) * w * 0.12,
+          yT + lidH + (h - lidH) * (0.2 + ry * 0.3), w * 0.026, 0, TAU);
+        ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.lineWidth = w * 0.05;
+      for (let i = -2; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + i * w * 0.25, yB);
+        ctx.lineTo(x0 + i * w * 0.25 + h, yT);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = "rgba(255,255,255,.07)";
+    ctx.beginPath();
+    ctx.moveTo(x0 + w * 0.1, yT + lidH); ctx.lineTo(x0 + w * 0.34, yT + lidH);
+    ctx.lineTo(x0 + w * 0.05, yB); ctx.lineTo(x0 - w * 0.2, yB);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // 正面横向缎带（缎面）+ 下缘投影
+    ctx.fillStyle = sat(x0, x1);
+    ctx.fillRect(x0, yT + h * 0.58, w, h * 0.14);
+    ctx.fillStyle = "rgba(0,0,0,.15)";
+    ctx.fillRect(x0, yT + h * 0.58 + h * 0.14, w, 1);
+    // 正面竖向缎带
+    ctx.fillStyle = sat(x - rbW / 2, x + rbW / 2);
+    ctx.fillRect(x - rbW / 2, yT + lidH, rbW, h - lidH);
+    // 底部环境光遮蔽
+    const ao = ctx.createLinearGradient(0, yB - h * 0.18, 0, yB);
+    ao.addColorStop(0, "rgba(0,0,0,0)"); ao.addColorStop(1, "rgba(0,0,0,.22)");
+    ctx.fillStyle = ao;
+    ctx.fillRect(x0, yB - h * 0.18, w, h * 0.18);
+
+    // ---- 盒盖（外沿悬挑于盒身） ----
+    const lx0 = x0 - o, lx1 = x1 + o;
+    // 盖右侧面
+    ctx.fillStyle = shadeHex(bodyDark, 0.92);
+    ctx.beginPath();
+    ctx.moveTo(lx1, yT); ctx.lineTo(lx1 + d, yT - dy);
+    ctx.lineTo(lx1 + d, yT + lidH - dy); ctx.lineTo(lx1, yT + lidH);
+    ctx.closePath(); ctx.fill();
+    // 盖正面
+    const lidG = ctx.createLinearGradient(lx0, 0, lx1, 0);
+    lidG.addColorStop(0, shadeHex(body, 1.15));
+    lidG.addColorStop(.5, shadeHex(body, 1.02));
+    lidG.addColorStop(1, shadeHex(body, 0.85));
+    ctx.fillStyle = lidG;
+    ctx.fillRect(lx0, yT, lx1 - lx0, lidH);
+    // 盖沿投在盒身上的阴影
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillRect(x0, yT + lidH, w, Math.max(1.5, h * 0.045));
+    // 盖顶面（受光最亮）
+    const topG = ctx.createLinearGradient(lx0, yT, lx1 + d, yT - dy);
+    topG.addColorStop(0, shadeHex(body, 1.3));
+    topG.addColorStop(1, shadeHex(body, 1.12));
+    ctx.fillStyle = topG;
+    ctx.beginPath();
+    ctx.moveTo(lx0, yT); ctx.lineTo(lx0 + d, yT - dy);
+    ctx.lineTo(lx1 + d, yT - dy); ctx.lineTo(lx1, yT);
+    ctx.closePath(); ctx.fill();
+    // 盖竖缎带（正面 + 顶面延续）
+    ctx.fillStyle = sat(x - rbW / 2, x + rbW / 2);
+    ctx.fillRect(x - rbW / 2, yT, rbW, lidH);
+    ctx.fillStyle = shadeHex(ribbon, 1.12);
+    ctx.beginPath();
+    ctx.moveTo(x - rbW / 2, yT); ctx.lineTo(x - rbW / 2 + d, yT - dy);
+    ctx.lineTo(x + rbW / 2 + d, yT - dy); ctx.lineTo(x + rbW / 2, yT);
+    ctx.closePath(); ctx.fill();
+    // 盖顶横缎带 + 盖侧缎带
+    ctx.fillStyle = shadeHex(ribbon, 1.05);
+    ctx.beginPath();
+    ctx.moveTo(lx0 + d * 0.36, yT - dy * 0.36); ctx.lineTo(lx1 + d * 0.36, yT - dy * 0.36);
+    ctx.lineTo(lx1 + d * 0.64, yT - dy * 0.64); ctx.lineTo(lx0 + d * 0.64, yT - dy * 0.64);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shadeHex(ribbon, 0.75);
+    ctx.beginPath();
+    ctx.moveTo(lx1 + d * 0.36, yT - dy * 0.36); ctx.lineTo(lx1 + d * 0.64, yT - dy * 0.64);
+    ctx.lineTo(lx1 + d * 0.64, yT + lidH - dy * 0.64); ctx.lineTo(lx1 + d * 0.36, yT + lidH - dy * 0.36);
+    ctx.closePath(); ctx.fill();
+    // 盖前顶缘受光棱线
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx0, yT); ctx.lineTo(lx1, yT); ctx.stroke();
+    // 盖顶积雪（前沿一排小雪包）
+    ctx.fillStyle = "rgba(245,250,255,.9)";
+    ctx.beginPath();
+    ctx.moveTo(lx0, yT + 1);
+    for (let i = 0; i < 6; i++) {
+      const sx = lx0 + (lx1 - lx0) * i / 6;
+      const ex = lx0 + (lx1 - lx0) * (i + 1) / 6;
+      ctx.quadraticCurveTo((sx + ex) / 2, yT - lidH * (0.18 + 0.12 * Math.abs(Math.sin(i * 3.1 + w))), ex, yT + 1);
+    }
+    ctx.closePath(); ctx.fill();
+
+    // ---- 蝴蝶结（渐变双环 + 结心 + 燕尾飘带） ----
+    const bx = x + d * 0.5, by = yT - dy * 0.5 - lidH * 0.1;
+    const bs = w * 0.17;
+    const loopG = (dir) => {
+      const g = ctx.createLinearGradient(bx, by - bs, bx + dir * bs * 2, by + bs * 0.4);
+      g.addColorStop(0, shadeHex(ribbon, 1.35));
+      g.addColorStop(.55, ribbon);
+      g.addColorStop(1, shadeHex(ribbon, 0.68));
+      return g;
+    };
+    // 飘带（先画，被环压住根部），末端燕尾缺口
+    ctx.fillStyle = shadeHex(ribbon, 0.88);
+    ctx.beginPath();
+    ctx.moveTo(bx - bs * 0.12, by + bs * 0.1);
+    ctx.quadraticCurveTo(bx - bs * 0.95, by + bs * 0.85, bx - bs * 1.15, by + bs * 1.6);
+    ctx.lineTo(bx - bs * 0.82, by + bs * 1.38);
+    ctx.lineTo(bx - bs * 0.5, by + bs * 1.5);
+    ctx.quadraticCurveTo(bx - bs * 0.3, by + bs * 0.7, bx + bs * 0.05, by + bs * 0.18);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = ribbon;
+    ctx.beginPath();
+    ctx.moveTo(bx + bs * 0.12, by + bs * 0.1);
+    ctx.quadraticCurveTo(bx + bs * 0.85, by + bs * 0.8, bx + bs * 1.0, by + bs * 1.5);
+    ctx.lineTo(bx + bs * 0.68, by + bs * 1.28);
+    ctx.lineTo(bx + bs * 0.38, by + bs * 1.42);
+    ctx.quadraticCurveTo(bx + bs * 0.22, by + bs * 0.65, bx - bs * 0.05, by + bs * 0.18);
+    ctx.closePath(); ctx.fill();
+    // 左右环：渐变 + 内暗部 + 高光弧
+    for (const dir of [-1, 1]) {
+      ctx.fillStyle = loopG(dir);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.bezierCurveTo(bx + dir * bs * 1.7, by - bs * 1.45, bx + dir * bs * 2.25, by + bs * 0.3, bx + dir * bs * 0.2, by + bs * 0.16);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,.22)";
+      ctx.beginPath();
+      ctx.moveTo(bx + dir * bs * 0.3, by - bs * 0.02);
+      ctx.bezierCurveTo(bx + dir * bs * 1.25, by - bs * 0.85, bx + dir * bs * 1.55, by + bs * 0.08, bx + dir * bs * 0.35, by + bs * 0.07);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.45)";
+      ctx.lineWidth = Math.max(0.8, bs * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(bx + dir * bs * 0.5, by - bs * 0.5);
+      ctx.quadraticCurveTo(bx + dir * bs * 1.35, by - bs * 1.0, bx + dir * bs * 1.8, by - bs * 0.35);
+      ctx.stroke();
+    }
+    // 结心（径向渐变 + 褶皱线）
+    const knotG = ctx.createRadialGradient(bx - bs * 0.12, by - bs * 0.12, 0, bx, by, bs * 0.5);
+    knotG.addColorStop(0, shadeHex(ribbon, 1.45));
+    knotG.addColorStop(1, shadeHex(ribbon, 0.62));
+    ctx.fillStyle = knotG;
+    ctx.beginPath(); ctx.ellipse(bx, by, bs * 0.42, bs * 0.34, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.2)"; ctx.lineWidth = Math.max(0.6, bs * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(bx - bs * 0.18, by - bs * 0.2);
+    ctx.quadraticCurveTo(bx, by, bx - bs * 0.15, by + bs * 0.22);
+    ctx.stroke();
+
+    // ---- 礼物吊牌（细绳系在结上） ----
+    const tx = bx + bs * 1.5, ty = by + bs * 1.1;
+    ctx.strokeStyle = "rgba(240,230,200,.8)"; ctx.lineWidth = Math.max(0.7, w * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(bx + bs * 0.3, by + bs * 0.15);
+    ctx.quadraticCurveTo(bx + bs * 1.1, by + bs * 0.4, tx, ty);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(tx, ty); ctx.rotate(0.35);
+    const tw = w * 0.15, th = w * 0.11;
+    ctx.fillStyle = "#f6ecd6";
+    ctx.strokeStyle = "rgba(150,120,70,.5)"; ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-tw * 0.5, -th * 0.3); ctx.lineTo(-tw * 0.2, -th * 0.55);
+    ctx.lineTo(tw * 0.5, -th * 0.55); ctx.lineTo(tw * 0.5, th * 0.55);
+    ctx.lineTo(-tw * 0.2, th * 0.55); ctx.lineTo(-tw * 0.5, th * 0.3);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(120,90,50,.7)";
+    ctx.beginPath(); ctx.arc(-tw * 0.3, 0, tw * 0.06, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#c23a33"; ctx.lineWidth = Math.max(0.7, w * 0.012);
+    ctx.beginPath(); ctx.moveTo(-tw * 0.05, -th * 0.15); ctx.lineTo(tw * 0.32, -th * 0.15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-tw * 0.05, th * 0.15); ctx.lineTo(tw * 0.22, th * 0.15); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+  // 颜色明暗工具
+  function shadeHex(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.min(255, ((n >> 16) & 255) * k) | 0;
+    const g = Math.min(255, ((n >> 8) & 255) * k) | 0;
+    const b = Math.min(255, (n & 255) * k) | 0;
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function drawCandyCane(x, y, h) {
+    const w = h * 0.16, r = h * 0.16;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    const path = () => {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - h + r);
+      ctx.arc(x + r, y - h + r, r, Math.PI, 0, false);
+      ctx.lineTo(x + r * 2, y - h + r + h * 0.1);
+    };
+    ctx.strokeStyle = "#f6f2ea"; ctx.lineWidth = w; path(); ctx.stroke();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "#d8353c"; ctx.lineWidth = w;
+    ctx.setLineDash([w * 0.85, w * 1.1]);
+    path(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = w * 0.22;
+    ctx.beginPath(); ctx.moveTo(x - w*0.22, y - h*0.1); ctx.lineTo(x - w*0.22, y - h + r); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSnowman(x, y, s) {
+    // 精美两段雪人：球体光照 + 树侧暖轮廓光、针织围巾、煤球五官、礼帽冬青、树枝手
+    ctx.save();
+    // 落地影 + 脚下雪堆 + 散雪块
+    ctx.fillStyle = "rgba(10,16,40,.28)";
+    ctx.beginPath(); ctx.ellipse(x + s * 0.06, y + 2, s * 0.66, s * 0.13, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(242,248,255,.96)";
+    ctx.beginPath(); ctx.ellipse(x, y + 1, s * 0.8, s * 0.18, 0, Math.PI, TAU); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    for (const pr of [[-0.72, 0.05], [0.66, 0.04], [0.85, 0.03]]) {
+      ctx.beginPath(); ctx.arc(x + s * pr[0], y + s * 0.04, s * pr[1], 0, TAU); ctx.fill();
+    }
+
+    const r1 = s * 0.56;           // 下身（大球）
+    const r2 = s * 0.38;           // 头（小球）
+    const y1 = y - r1 * 0.9;
+    const y2 = y1 - r1 - r2 * 0.62;
+    const rm = r1, ym = y1;        // 树枝手与纽扣以下身球为基准
+    // 雪球材质：左上主光 + 右下冷影 + 树侧暖轮廓光 + 高光斑 + 雪面细闪
+    const snowBall = (cy, r) => {
+      const g = ctx.createRadialGradient(x - r * 0.4, cy - r * 0.45, r * 0.08, x + r * 0.05, cy + r * 0.05, r * 1.2);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(.5, "#f0f5fc");
+      g.addColorStop(.8, "#d3e1f2");
+      g.addColorStop(1, "#a4bfe0");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, cy, r, 0, TAU); ctx.fill();
+      // 右下冷影月牙
+      ctx.fillStyle = "rgba(130,160,205,.2)";
+      ctx.beginPath();
+      ctx.arc(x + r * 0.22, cy + r * 0.22, r * 0.8, 0.25, 1.6);
+      ctx.arc(x, cy, r, 1.6, 0.25, true);
+      ctx.closePath(); ctx.fill();
+      // 树侧（右缘）暖轮廓光
+      ctx.strokeStyle = "rgba(255,196,130,.38)";
+      ctx.lineWidth = r * 0.1;
+      ctx.beginPath(); ctx.arc(x, cy, r * 0.94, -0.9, 0.8); ctx.stroke();
+      // 左上高光斑
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.beginPath(); ctx.ellipse(x - r * 0.42, cy - r * 0.48, r * 0.16, r * 0.1, -0.6, 0, TAU); ctx.fill();
+      // 雪面细闪
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2.4 + cy * 0.13;
+        const rr = r * (0.3 + 0.45 * ((i * 0.37) % 1));
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8, Math.max(0.6, r * 0.02), 0, TAU);
+        ctx.fill();
+      }
+    };
+    // 树枝手（先画，根部被下身球压住，长在上身两侧偏高处）
+    const armY = y1 - r1 * 0.55;
+    ctx.strokeStyle = "#4a3018"; ctx.lineCap = "round";
+    ctx.lineWidth = s * 0.045;
+    // 左手向树举起（打招呼）
+    ctx.beginPath(); ctx.moveTo(x + r1 * 0.62, armY);
+    ctx.quadraticCurveTo(x + r1 * 1.25, armY - r1 * 0.45, x + r1 * 1.65, armY - r1 * 0.95); ctx.stroke();
+    ctx.lineWidth = s * 0.028;
+    ctx.beginPath(); ctx.moveTo(x + r1 * 1.35, armY - r1 * 0.62); ctx.lineTo(x + r1 * 1.5, armY - r1 * 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + r1 * 1.5, armY - r1 * 0.78); ctx.lineTo(x + r1 * 1.88, armY - r1 * 0.88); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + r1 * 1.12, armY - r1 * 0.4); ctx.lineTo(x + r1 * 1.38, armY - r1 * 0.3); ctx.stroke();
+    // 右手自然下垂
+    ctx.lineWidth = s * 0.045;
+    ctx.beginPath(); ctx.moveTo(x - r1 * 0.64, armY + r1 * 0.08);
+    ctx.quadraticCurveTo(x - r1 * 1.25, armY + r1 * 0.02, x - r1 * 1.55, armY + r1 * 0.32); ctx.stroke();
+    ctx.lineWidth = s * 0.028;
+    ctx.beginPath(); ctx.moveTo(x - r1 * 1.32, armY + r1 * 0.1); ctx.lineTo(x - r1 * 1.52, armY - r1 * 0.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - r1 * 1.44, armY + r1 * 0.2); ctx.lineTo(x - r1 * 1.75, armY + r1 * 0.24); ctx.stroke();
+    // 两段雪球（自下而上）
+    snowBall(y1, r1);
+    snowBall(y2, r2);
+    // 头与身接触阴影
+    ctx.fillStyle = "rgba(120,150,195,.28)";
+    ctx.beginPath(); ctx.ellipse(x, y2 + r2 * 0.88, r2 * 0.66, r2 * 0.13, 0, 0, TAU); ctx.fill();
+
+    // ---- 针织围巾（颈圈 + 结 + 垂尾 + 条纹 + 流苏） ----
+    const scarfY = y2 + r2 * 0.82;
+    const scG = ctx.createLinearGradient(x - r2, scarfY - r2 * 0.3, x + r2, scarfY + r2 * 0.3);
+    scG.addColorStop(0, "#d84a40"); scG.addColorStop(.5, "#c23a33"); scG.addColorStop(1, "#93261f");
+    ctx.fillStyle = scG;
+    ctx.beginPath(); ctx.ellipse(x, scarfY, r2 * 1.08, r2 * 0.36, 0, 0, TAU); ctx.fill();
+    // 针织纹理（竖向短线）
+    ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = Math.max(0.6, s * 0.012);
+    for (let i = -4; i <= 4; i++) {
+      const px = x + i * r2 * 0.22;
+      const hh = r2 * 0.3 * Math.sqrt(Math.max(0, 1 - Math.pow(i * 0.22 / 1.08, 2)));
+      ctx.beginPath(); ctx.moveTo(px, scarfY - hh); ctx.lineTo(px, scarfY + hh); ctx.stroke();
+    }
+    // 颈圈上缘高光
+    ctx.strokeStyle = "rgba(255,150,130,.55)"; ctx.lineWidth = s * 0.022;
+    ctx.beginPath(); ctx.ellipse(x, scarfY - r2 * 0.07, r2 * 0.95, r2 * 0.22, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    // 围巾结
+    ctx.fillStyle = "#a82e27";
+    ctx.beginPath(); ctx.ellipse(x + r2 * 0.2, scarfY + r2 * 0.22, r2 * 0.22, r2 * 0.16, 0.3, 0, TAU); ctx.fill();
+    // 垂尾
+    const tailPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(x + r2 * 0.02, scarfY + r2 * 0.2);
+      ctx.quadraticCurveTo(x + r2 * 0.55, scarfY + r2 * 0.75, x + r2 * 0.44, scarfY + r2 * 1.35);
+      ctx.lineTo(x + r2 * 0.02, scarfY + r2 * 1.3);
+      ctx.quadraticCurveTo(x + r2 * 0.1, scarfY + r2 * 0.65, x - r2 * 0.16, scarfY + r2 * 0.25);
+      ctx.closePath();
+    };
+    const tailG = ctx.createLinearGradient(x, scarfY, x + r2 * 0.5, scarfY + r2 * 1.4);
+    tailG.addColorStop(0, "#c23a33"); tailG.addColorStop(1, "#93261f");
+    ctx.fillStyle = tailG;
+    tailPath(); ctx.fill();
+    // 垂尾米色横条纹（裁剪进尾形）
+    ctx.save();
+    tailPath(); ctx.clip();
+    ctx.fillStyle = "rgba(255,235,200,.6)";
+    ctx.fillRect(x - r2 * 0.2, scarfY + r2 * 0.9, r2 * 0.9, r2 * 0.1);
+    ctx.fillRect(x - r2 * 0.2, scarfY + r2 * 1.1, r2 * 0.9, r2 * 0.1);
+    ctx.restore();
+    // 流苏
+    ctx.strokeStyle = "#a82e27"; ctx.lineWidth = s * 0.018;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + r2 * (0.04 + i * 0.09), scarfY + r2 * 1.32);
+      ctx.lineTo(x + r2 * (0.02 + i * 0.09), scarfY + r2 * 1.5);
+      ctx.stroke();
+    }
+
+    // ---- 五官 ----
+    // 淡粉腮红
+    ctx.fillStyle = "rgba(240,150,150,.3)";
+    ctx.beginPath(); ctx.ellipse(x - r2 * 0.5, y2 + r2 * 0.18, r2 * 0.16, r2 * 0.1, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + r2 * 0.52, y2 + r2 * 0.18, r2 * 0.16, r2 * 0.1, 0, 0, TAU); ctx.fill();
+    // 煤球眼（渐变球体 + 双高光）
+    for (const ex of [-0.32, 0.3]) {
+      const exx = x + r2 * ex, eyy = y2 - r2 * 0.2;
+      const eg = ctx.createRadialGradient(exx - r2 * 0.03, eyy - r2 * 0.03, 0, exx, eyy, r2 * 0.11);
+      eg.addColorStop(0, "#3a3f4e"); eg.addColorStop(1, "#14161e");
+      ctx.fillStyle = eg;
+      ctx.beginPath(); ctx.arc(exx, eyy, r2 * 0.1, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.arc(exx - r2 * 0.03, eyy - r2 * 0.035, r2 * 0.03, 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.4)";
+      ctx.beginPath(); ctx.arc(exx + r2 * 0.03, eyy + r2 * 0.03, r2 * 0.015, 0, TAU); ctx.fill();
+    }
+    // 胡萝卜鼻（圆锥渐变 + 顶高光 + 环纹，朝树方向）
+    const nx = x + r2 * 0.02, ny = y2 + r2 * 0.08;
+    const noseG = ctx.createLinearGradient(nx, ny - r2 * 0.12, nx + r2 * 0.95, ny + r2 * 0.22);
+    noseG.addColorStop(0, "#f7a952"); noseG.addColorStop(.6, "#e8842e"); noseG.addColorStop(1, "#cf6414");
+    ctx.fillStyle = noseG;
+    ctx.beginPath();
+    ctx.moveTo(nx, ny - r2 * 0.14);
+    ctx.quadraticCurveTo(nx + r2 * 0.55, ny - r2 * 0.02, nx + r2 * 0.98, ny + r2 * 0.14);
+    ctx.quadraticCurveTo(nx + r2 * 0.5, ny + r2 * 0.22, nx, ny + r2 * 0.18);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,220,170,.6)"; ctx.lineWidth = r2 * 0.04;
+    ctx.beginPath();
+    ctx.moveTo(nx + r2 * 0.08, ny - r2 * 0.09);
+    ctx.quadraticCurveTo(nx + r2 * 0.5, ny - r2 * 0.02, nx + r2 * 0.85, ny + r2 * 0.1);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(170,85,15,.5)"; ctx.lineWidth = Math.max(0.6, r2 * 0.025);
+    for (const f of [0.3, 0.52, 0.72]) {
+      ctx.beginPath();
+      ctx.moveTo(nx + r2 * 0.95 * f, ny - r2 * 0.1 + r2 * 0.24 * f);
+      ctx.lineTo(nx + r2 * 0.95 * f, ny + r2 * 0.16 - r2 * 0.02 * f);
+      ctx.stroke();
+    }
+    // 煤球微笑
+    ctx.fillStyle = "#1c1f28";
+    for (let i = 0; i < 5; i++) {
+      const a = 0.55 + i * 0.48;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(a) * r2 * 0.4 - r2 * 0.03, y2 + r2 * 0.3 + Math.sin(a) * r2 * 0.2, r2 * 0.045, 0, TAU);
+      ctx.fill();
+    }
+    // 下身煤球纽扣 ×3（渐变 + 高光，避开围巾垂尾）
+    for (const bt of [[-0.18, 0.075], [0.12, 0.085], [0.42, 0.075]]) {
+      const byy = ym + rm * bt[0];
+      const bg2 = ctx.createRadialGradient(x - rm * 0.02, byy - rm * 0.02, 0, x, byy, rm * bt[1]);
+      bg2.addColorStop(0, "#3a3f4e"); bg2.addColorStop(1, "#14161e");
+      ctx.fillStyle = bg2;
+      ctx.beginPath(); ctx.arc(x, byy, rm * bt[1], 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.65)";
+      ctx.beginPath(); ctx.arc(x - rm * bt[1] * 0.3, byy - rm * bt[1] * 0.35, rm * bt[1] * 0.25, 0, TAU); ctx.fill();
+    }
+
+    // ---- 黑色礼帽（双层帽檐 + 圆柱帽筒 + 红帽带金扣 + 冬青三果 + 帽顶积雪） ----
+    const hatY = y2 - r2 * 0.6;
+    ctx.save();
+    ctx.translate(x, hatY); ctx.rotate(-0.06);
+    // 帽檐厚度底层
+    ctx.fillStyle = "#0a0c11";
+    ctx.beginPath(); ctx.ellipse(0, r2 * 0.05, r2 * 1.2, r2 * 0.28, 0, 0, TAU); ctx.fill();
+    // 帽檐面（横向渐变）
+    const brimG = ctx.createLinearGradient(-r2 * 1.2, 0, r2 * 1.2, 0);
+    brimG.addColorStop(0, "#14161e"); brimG.addColorStop(.45, "#2c3040"); brimG.addColorStop(1, "#101219");
+    ctx.fillStyle = brimG;
+    ctx.beginPath(); ctx.ellipse(0, 0, r2 * 1.2, r2 * 0.26, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(140,150,180,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(0, -1, r2 * 1.12, r2 * 0.22, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    // 帽筒（五段圆柱渐变）
+    const hatG = ctx.createLinearGradient(-r2 * 0.72, 0, r2 * 0.72, 0);
+    hatG.addColorStop(0, "#0b0d13"); hatG.addColorStop(.35, "#272b3a");
+    hatG.addColorStop(.55, "#3a3f52"); hatG.addColorStop(.8, "#1c1f2b"); hatG.addColorStop(1, "#0b0d13");
+    ctx.fillStyle = hatG;
+    ctx.beginPath();
+    ctx.moveTo(-r2 * 0.74, 0);
+    ctx.lineTo(-r2 * 0.68, -r2 * 1.1);
+    ctx.quadraticCurveTo(0, -r2 * 1.26, r2 * 0.68, -r2 * 1.1);
+    ctx.lineTo(r2 * 0.74, 0);
+    ctx.closePath(); ctx.fill();
+    // 帽顶椭圆 + 顶面积雪
+    ctx.fillStyle = "#2e3342";
+    ctx.beginPath(); ctx.ellipse(0, -r2 * 1.1, r2 * 0.68, r2 * 0.16, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(245,250,255,.9)";
+    ctx.beginPath(); ctx.ellipse(-r2 * 0.15, -r2 * 1.14, r2 * 0.4, r2 * 0.09, -0.08, 0, TAU); ctx.fill();
+    // 红帽带（渐变）+ 金色带扣
+    const bandG = ctx.createLinearGradient(-r2 * 0.73, 0, r2 * 0.73, 0);
+    bandG.addColorStop(0, "#8e2620"); bandG.addColorStop(.45, "#d84a40"); bandG.addColorStop(1, "#8e2620");
+    ctx.fillStyle = bandG;
+    ctx.fillRect(-r2 * 0.73, -r2 * 0.34, r2 * 1.46, r2 * 0.24);
+    ctx.fillStyle = "#f2c94c";
+    ctx.fillRect(-r2 * 0.1, -r2 * 0.36, r2 * 0.2, r2 * 0.28);
+    ctx.fillStyle = "#8e2620";
+    ctx.fillRect(-r2 * 0.05, -r2 * 0.31, r2 * 0.1, r2 * 0.18);
+    // 冬青双叶（带叶脉）+ 三颗红果（渐变 + 高光）
+    ctx.fillStyle = "#2e7d4f";
+    ctx.beginPath(); ctx.ellipse(r2 * 0.46, -r2 * 0.32, r2 * 0.2, r2 * 0.09, -0.6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r2 * 0.62, -r2 * 0.22, r2 * 0.18, r2 * 0.08, 0.45, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(20,70,40,.6)"; ctx.lineWidth = Math.max(0.5, r2 * 0.02);
+    ctx.beginPath(); ctx.moveTo(r2 * 0.32, -r2 * 0.24); ctx.lineTo(r2 * 0.6, -r2 * 0.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r2 * 0.5, -r2 * 0.16); ctx.lineTo(r2 * 0.74, -r2 * 0.28); ctx.stroke();
+    for (const bb of [[0.5, -0.24, 0.075], [0.62, -0.3, 0.06], [0.58, -0.16, 0.055]]) {
+      const bgr = ctx.createRadialGradient(r2 * bb[0] - r2 * 0.02, r2 * bb[1] - r2 * 0.02, 0, r2 * bb[0], r2 * bb[1], r2 * bb[2]);
+      bgr.addColorStop(0, "#ff6a5a"); bgr.addColorStop(1, "#c0231f");
+      ctx.fillStyle = bgr;
+      ctx.beginPath(); ctx.arc(r2 * bb[0], r2 * bb[1], r2 * bb[2], 0, TAU); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.7)";
+      ctx.beginPath(); ctx.arc(r2 * bb[0] - r2 * 0.02, r2 * bb[1] - r2 * 0.025, r2 * 0.018, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* ================= 主循环 ================= */
+  function frame() {
+    time += 0.016;
+    rot += 0.0028;
+
+    /* ---- 夜空 ---- */
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#02040f");
+    sky.addColorStop(.5, "#060d24");
+    sky.addColorStop(1, "#0e1a3a");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    /* ---- 银河星带（斜向柔光 + 密集暗星） ---- */
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.27); ctx.rotate(-0.32);
+    const mw = ctx.createLinearGradient(0, -H * 0.09, 0, H * 0.09);
+    mw.addColorStop(0, "rgba(140,160,220,0)");
+    mw.addColorStop(.5, "rgba(165,185,235,.07)");
+    mw.addColorStop(1, "rgba(140,160,220,0)");
+    ctx.fillStyle = mw;
+    ctx.fillRect(-W, -H * 0.09, W * 2, H * 0.18);
+    ctx.restore();
+    for (const st of mwStars) {
+      ctx.globalAlpha = st.a * (0.6 + 0.4 * Math.sin(time * st.sp + st.phase));
+      ctx.fillStyle = "#cdd9f5";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* ---- 极光帘幕：三层彩带，底缘亮线 + 竖直光丝 + 顶端渐紫 ---- */
+    ctx.globalCompositeOperation = "lighter";
+    const AURORA = [
+      { y: 0.15, lo: "70,235,165", hi: "150,110,255", k: 1.0 },   // 经典绿→紫
+      { y: 0.24, lo: "90,205,235", hi: "120,140,255", k: 0.75 },  // 青蓝→蓝紫
+      { y: 0.10, lo: "200,130,235", hi: "255,140,190", k: 0.5 }   // 高层紫→粉
+    ];
+    for (let b = 0; b < AURORA.length; b++) {
+      const A = AURORA[b];
+      const baseYr = H * A.y;
+      const amp = H * 0.045;
+      const ph = time * (0.1 + b * 0.04) + b * 2.4;
+      // 底缘曲线（极光辉亮的下边缘）与帘高
+      const edge = px => baseYr + H * 0.11
+        + Math.sin(px * 0.003 + ph) * amp
+        + Math.sin(px * 0.0085 - ph * 1.35) * amp * 0.45
+        + Math.sin(px * 0.021 + ph * 0.6) * amp * 0.15;
+      const hgt = px => H * (0.1 + 0.045 * Math.sin(px * 0.005 + ph * 0.7 + b));
+      const breathe = 0.8 + 0.2 * Math.sin(time * 0.35 + b * 1.8);
+      // 帘体：底缘亮 → 中段主色 → 顶端渐紫消散
+      ctx.beginPath();
+      ctx.moveTo(-20, edge(-20) - hgt(-20));
+      for (let px = -20; px <= W + 20; px += 22) ctx.lineTo(px, edge(px) - hgt(px));
+      for (let px = W + 20; px >= -20; px -= 22) ctx.lineTo(px, edge(px));
+      ctx.closePath();
+      const ag = ctx.createLinearGradient(0, baseYr - H * 0.05, 0, baseYr + H * 0.17);
+      ag.addColorStop(0, `rgba(${A.hi},0)`);
+      ag.addColorStop(.35, `rgba(${A.hi},${0.028 * A.k * breathe})`);
+      ag.addColorStop(.72, `rgba(${A.lo},${0.05 * A.k * breathe})`);
+      ag.addColorStop(.94, `rgba(${A.lo},${0.085 * A.k * breathe})`);
+      ag.addColorStop(1, `rgba(${A.lo},0)`);
+      ctx.fillStyle = ag;
+      ctx.fill();
+      // 竖直光丝：沿底缘生长的细帘条，高低疏密随时间流动
+      const NR = MOBILE ? 26 : 46;
+      for (let r = 0; r <= NR; r++) {
+        const px = (r / NR) * (W + 40) - 20 + Math.sin(r * 7.3 + b * 3) * W * 0.006;
+        const yb = edge(px);
+        const flick = 0.5 + 0.5 * Math.sin(time * (0.4 + (r % 5) * 0.11) + r * 1.93 + b * 2.2);
+        const ra = (0.02 + 0.05 * flick * flick) * A.k * breathe;
+        if (ra < 0.012) continue;
+        const rh = hgt(px) * (0.55 + 0.6 * flick);
+        const rw = W * (0.0035 + 0.003 * ((r * 0.618) % 1));
+        const tilt = Math.sin(time * 0.25 + r * 0.8 + b) * rw * 2.2;
+        const rg = ctx.createLinearGradient(0, yb, 0, yb - rh);
+        rg.addColorStop(0, `rgba(${A.lo},${ra})`);
+        rg.addColorStop(.5, `rgba(${A.lo},${ra * 0.45})`);
+        rg.addColorStop(1, `rgba(${A.hi},0)`);
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(px - rw, yb);
+        ctx.lineTo(px - rw + tilt, yb - rh);
+        ctx.lineTo(px + rw + tilt, yb - rh);
+        ctx.lineTo(px + rw, yb);
+        ctx.closePath(); ctx.fill();
+      }
+      // 底缘辉光亮线（双层：柔光粗线 + 亮芯细线）
+      ctx.save();
+      ctx.shadowColor = `rgba(${A.lo},.8)`;
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = `rgba(${A.lo},${0.1 * A.k * breathe})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-20, edge(-20));
+      for (let px = -20; px <= W + 20; px += 18) ctx.lineTo(px, edge(px));
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = `rgba(235,255,245,${0.07 * A.k * breathe})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    /* ---- 漂移夜云（柔边长条，星光微微透出） ---- */
+    for (const cl of clouds) {
+      cl.x += cl.v;
+      if (cl.x - cl.w > W) cl.x = -cl.w;
+      if (cl.x + cl.w < 0) cl.x = W + cl.w;
+      ctx.save();
+      ctx.translate(cl.x, cl.y); ctx.scale(1, cl.h / cl.w);
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cl.w);
+      cg.addColorStop(0, `rgba(190,205,240,${cl.a})`);
+      cg.addColorStop(.6, `rgba(170,190,230,${cl.a * 0.5})`);
+      cg.addColorStop(1, "rgba(170,190,230,0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, cl.w, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    /* ---- 星星 ---- */
+    for (const s of bgStars) {
+      const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(time * s.sp + s.phase));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#dfe8ff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+      if (s.big) {
+        ctx.globalAlpha = a * 0.5;
+        ctx.fillRect(s.x - s.r * 4, s.y - 0.5, s.r * 8, 1);
+        ctx.fillRect(s.x - 0.5, s.y - s.r * 4, 1, s.r * 8);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    /* ---- 流星 ---- */
+    shootTimer -= 0.016;
+    if (!shoot && shootTimer <= 0) {
+      shoot = { x: rand(W * 0.15, W * 0.85), y: rand(H * 0.05, H * 0.25),
+        vx: rand(4, 7) * (Math.random() < 0.5 ? -1 : 1), vy: rand(1.5, 2.6), age: 0, life: 55 };
+      shootTimer = rand(6, 14);
+    }
+    if (shoot) {
+      shoot.age++;
+      shoot.x += shoot.vx; shoot.y += shoot.vy;
+      const k = 1 - shoot.age / shoot.life;
+      if (k <= 0) { shoot = null; }
+      else {
+        const tl = 16;
+        const tg = ctx.createLinearGradient(shoot.x, shoot.y,
+          shoot.x - shoot.vx * tl, shoot.y - shoot.vy * tl);
+        tg.addColorStop(0, `rgba(255,255,240,${0.85 * k})`);
+        tg.addColorStop(1, "rgba(255,255,240,0)");
+        ctx.strokeStyle = tg; ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y);
+        ctx.lineTo(shoot.x - shoot.vx * tl, shoot.y - shoot.vy * tl); ctx.stroke();
+        drawSprite(SPR.spark, shoot.x, shoot.y, 14, k);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* ---- 远景雪 ---- */
+    for (const f of snow) if (f.depth < 0.55) drawSnowFlake(f, 0.45);
+
+    /* ---- 几何 ---- */
+    G.treeH = Math.min(H * (MOBILE ? 0.56 : 0.62), W * (MOBILE ? 1.1 : 0.95), 700);
+    G.baseR = G.treeH * 0.30; // 修长锥形，参考图比例
+    G.cx = W / 2;
+    G.baseY = H * (MOBILE ? 0.8 : 0.84);
+    G.scaleK = G.treeH / 520;
+    const { cx, baseY, baseR, treeH, scaleK } = G;
+    // 道具横向收拢系数：窄屏时雪人/礼物向树靠拢，不出屏
+    const propK = Math.min(1, (W / 2 - 10) / (treeH * 0.78));
+    const px2 = off => cx + treeH * off * propK;
+
+    /* ---- 雪地：远近三层雪原 + 月光冷调 + 树灯暖池 + 雪面波纹 ---- */
+    const gy = baseY + treeH * 0.075;
+    // 远景雪原（地平线一带，冷月光）
+    let gg = ctx.createLinearGradient(0, gy - treeH * 0.16, 0, H);
+    gg.addColorStop(0, "rgba(150,175,215,0)");
+    gg.addColorStop(.25, "rgba(165,190,228,.38)");
+    gg.addColorStop(.6, "rgba(190,212,242,.55)");
+    gg.addColorStop(1, "rgba(205,225,250,.65)");
+    ctx.fillStyle = gg;
+    ctx.fillRect(0, gy - treeH * 0.16, W, H - gy + treeH * 0.16);
+    // 远景雪松林剪影（两排：远排淡、近排深，枝头带雪）
+    const pineBase = gy - treeH * 0.045;
+    for (const fp of farPines) {
+      const ph2 = treeH * fp.h * (fp.far ? 0.75 : 1);
+      const pw = ph2 * fp.w;
+      const pbase = pineBase - (fp.far ? treeH * 0.02 : 0);
+      ctx.fillStyle = fp.far ? "rgba(90,115,165,.5)" : "rgba(38,56,96,.75)";
+      // 三层塔形松冠
+      for (let l = 0; l < 3; l++) {
+        const ly = pbase - ph2 * (l * 0.3);
+        const lw = pw * (1 - l * 0.26);
+        const lh = ph2 * 0.48;
+        ctx.beginPath();
+        ctx.moveTo(fp.x - lw / 2, ly);
+        ctx.lineTo(fp.x, ly - lh);
+        ctx.lineTo(fp.x + lw / 2, ly);
+        ctx.closePath(); ctx.fill();
+      }
+      // 枝头积雪亮边
+      if (fp.snow) {
+        ctx.strokeStyle = fp.far ? "rgba(200,220,246,.4)" : "rgba(215,232,252,.55)";
+        ctx.lineWidth = 1;
+        for (let l = 0; l < 3; l++) {
+          const ly = pbase - ph2 * (l * 0.3);
+          const lw = pw * (1 - l * 0.26);
+          const lh = ph2 * 0.48;
+          ctx.beginPath();
+          ctx.moveTo(fp.x - lw * 0.32, ly - lh * 0.36);
+          ctx.lineTo(fp.x, ly - lh);
+          ctx.stroke();
+        }
+      }
+    }
+    // 远处起伏雪丘剪影（两道，带月光亮边）
+    for (const [ox, rw, rh, al] of [[-0.85, 0.55, 0.045, 0.5], [0.9, 0.6, 0.055, 0.45], [0.05, 0.9, 0.035, 0.3]]) {
+      ctx.fillStyle = `rgba(200,220,246,${al})`;
+      ctx.beginPath();
+      ctx.ellipse(cx + treeH * ox, gy - treeH * 0.06, treeH * rw, treeH * rh, 0, Math.PI, TAU);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(235,245,255,${al * 0.8})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx + treeH * ox, gy - treeH * 0.06, treeH * rw, treeH * rh, 0, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+    // 主雪台（树所在的近景雪面）
+    ctx.save();
+    ctx.translate(cx, gy); ctx.scale(1, 0.18);
+    gg = ctx.createRadialGradient(0, 0, 0, 0, 0, treeH * 1.05);
+    gg.addColorStop(0, "rgba(232,243,255,.96)");
+    gg.addColorStop(.45, "rgba(200,220,248,.65)");
+    gg.addColorStop(.8, "rgba(175,200,240,.25)");
+    gg.addColorStop(1, "rgba(160,190,235,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(0, 0, treeH * 1.05, 0, TAU); ctx.fill();
+    // 树灯在雪上的暖光池（呼吸般柔和）
+    const warm = 0.24 + 0.05 * Math.sin(time * 1.3);
+    gg = ctx.createRadialGradient(0, -treeH * 0.08, 0, 0, -treeH * 0.08, treeH * 0.55);
+    gg.addColorStop(0, `rgba(255,214,140,${warm})`);
+    gg.addColorStop(.6, `rgba(255,200,120,${warm * 0.4})`);
+    gg.addColorStop(1, "rgba(255,200,120,0)");
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(0, -treeH * 0.08, treeH * 0.55, 0, TAU); ctx.fill();
+    // 雪面风纹（几道柔和的弧形波纹）
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 2.5;
+    for (const [rr, a0, a1] of [[0.5, 0.3, 1.4], [0.68, 2.2, 3.4], [0.85, 0.8, 1.9], [0.6, 3.8, 4.9]]) {
+      ctx.beginPath(); ctx.arc(0, 0, treeH * rr, a0, a1); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(150,180,220,.3)";
+    for (const [rr, a0, a1] of [[0.52, 0.35, 1.35], [0.7, 2.25, 3.35], [0.87, 0.85, 1.85]]) {
+      ctx.beginPath(); ctx.arc(0, 0, treeH * rr, a0, a1); ctx.stroke();
+    }
+    ctx.restore();
+    // 雪面碎钻闪光（缓慢明灭的细雪晶）
+    ctx.globalCompositeOperation = "lighter";
+    for (const gs of groundSpark) {
+      const tw2 = Math.pow(0.5 + 0.5 * Math.sin(time * gs.sp * 0.5 + gs.phase), 4);
+      if (tw2 < 0.25) continue;
+      drawSprite(SPR.spark, cx + gs.ox * treeH * 0.9, gy + gs.oy * treeH * 0.1,
+        gs.r * 4.5 * scaleK, tw2 * 0.5);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    // 通往树的小脚印（两串渐远渐淡）
+    ctx.fillStyle = "rgba(140,165,205,.4)";
+    for (let i = 0; i < 7; i++) {
+      const f = i / 7;
+      const fx = cx + treeH * (0.28 + f * 0.55);
+      const fy = gy + treeH * (0.16 - f * 0.1) + Math.sin(i * 2.1) * 3;
+      const fr = treeH * 0.011 * (1 - f * 0.5);
+      ctx.beginPath(); ctx.ellipse(fx, fy + (i % 2 ? 4 : -4), fr, fr * 0.55, 0.3, 0, TAU); ctx.fill();
+    }
+
+    /* ---- 树干：上细下粗、根部外扩入雪，顶部藏进枝叶 ---- */
+    const tw = treeH * 0.026, th2 = treeH * 0.1;
+    const trunkG = ctx.createLinearGradient(cx - tw, 0, cx + tw, 0);
+    trunkG.addColorStop(0, "#2e1d10"); trunkG.addColorStop(.4, "#5d3d22");
+    trunkG.addColorStop(.6, "#6b4527"); trunkG.addColorStop(1, "#2e1d10");
+    ctx.fillStyle = trunkG;
+    ctx.beginPath();
+    ctx.moveTo(cx - tw * 0.72, baseY - treeH * 0.05);            // 顶部（伸进枝叶里）
+    ctx.bezierCurveTo(cx - tw * 0.8, baseY + th2 * 0.3, cx - tw * 0.9, baseY + th2 * 0.6, cx - tw * 1.55, baseY + th2); // 左根外扩
+    ctx.lineTo(cx + tw * 1.55, baseY + th2);                      // 右根
+    ctx.bezierCurveTo(cx + tw * 0.9, baseY + th2 * 0.6, cx + tw * 0.8, baseY + th2 * 0.3, cx + tw * 0.72, baseY - treeH * 0.05);
+    ctx.closePath(); ctx.fill();
+    // 树皮纹理
+    ctx.strokeStyle = "rgba(30,18,8,.5)"; ctx.lineWidth = 1;
+    for (const fx of [-0.4, 0, 0.35]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + tw * fx, baseY - treeH * 0.02);
+      ctx.quadraticCurveTo(cx + tw * (fx + 0.12), baseY + th2 * 0.5, cx + tw * (fx * 1.4), baseY + th2 * 0.9);
+      ctx.stroke();
+    }
+    // 根部积雪：雪堆半埋树干
+    const rootSnow = ctx.createLinearGradient(0, baseY + th2 * 0.55, 0, baseY + th2 * 1.25);
+    rootSnow.addColorStop(0, "rgba(248,251,255,.98)");
+    rootSnow.addColorStop(1, "rgba(205,222,245,.9)");
+    ctx.fillStyle = rootSnow;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + th2 * 0.98, tw * 2.6, th2 * 0.3, 0, Math.PI, TAU);
+    ctx.closePath(); ctx.fill();
+
+    /* ---- 灯线后半段（被树遮挡，暗） ---- */
+    const wirePts = [];
+    const WN = 150;
+    for (let i = 0; i <= WN; i++) {
+      const t = 0.02 + (i / WN) * 0.96;
+      wirePts.push(project(t, (1 - t) * 1.02, wireAng(t)));
+    }
+    drawWire(wirePts, true);
+
+    /* ---- 树元素（远 → 近）：松枝 + 灯 + 球 ---- */
+    for (const p of tree) {
+      if (p.kind === 5) {
+        // 松枝：枝根与枝尖分别投影，枝尖下垂
+        const len = p.lenF * baseR * 0.8;
+        const pa = project(p.t, p.rf, p.a);
+        const tipT = Math.max(0, Math.min(1, p.t - len * Math.sin(p.droop) * 1.6 / treeH + p.tilt * len / treeH * 0.5));
+        const pt = project(tipT, p.rf + p.lenF * 0.8 * Math.cos(p.droop), p.a);
+        p.z = (pa.z + pt.z) / 2;
+        p.ax = pa.x; p.ay = pa.y; p.tx = pt.x; p.ty = pt.y;
+        p.s = (pa.s + pt.s) / 2;
+      } else {
+        const pr = project(p.t, p.rf, p.a);
+        p.z = pr.z; p.px = pr.x; p.py = pr.y; p.s = pr.s;
+      }
+    }
+    // 不再每帧排序：深度接近的元素来回换序会造成闪烁。
+    // 先画全部枝条（固定顺序，亮度表达远近），再画灯/球（发光混合与顺序无关）。
+    drawTreePass(5);
+    drawTreePass(-1);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+
+    /* ---- 灯线前半段（亮） ---- */
+    drawWire(wirePts, false);
+
+    /* ---- 树顶星 ---- */
+    const pulse = 0.5 + 0.5 * Math.sin(time * 2.1);
+    drawSprite(SPR.gold, cx, baseY - treeH - 6, 140 * scaleK * (1 + pulse * 0.18), 0.75);
+    drawStarTopper(cx, baseY - treeH - 6, 17 * scaleK * (1 + pulse * 0.1), pulse);
+
+    /* ---- 雪人 / 礼物 / 拐杖糖 ---- */
+    const gY = baseY + treeH * 0.075;
+    // 雪人紧挨树左侧，个头到树腰，举手指向树（窄屏自动收拢+缩小）
+    const smK = MOBILE ? 0.85 : 1;
+    drawSnowman(px2(-0.42), gY + 3, treeH * 0.2 * smK);
+    // 礼物群：树右侧为主，雪人身旁一个小盒
+    drawGift(px2(0.38), gY, treeH * 0.17 * smK, treeH * 0.13 * smK, "#c23a33", "#8e2620", "#f2c94c", true);
+    drawGift(px2(0.55), gY + 3, treeH * 0.12 * smK, treeH * 0.09 * smK, "#33639f", "#234a7c", "#e8ecf5", false);
+    drawGift(px2(0.24), gY + 5, treeH * 0.1 * smK, treeH * 0.08 * smK, "#cf9231", "#a06f1f", "#f7e6b8", true);
+    drawGift(px2(0.47), gY + 7, treeH * 0.08 * smK, treeH * 0.065 * smK, "#2e7d4f", "#1d5c38", "#e8d9a0", false);
+    drawGift(px2(-0.6), gY + 5, treeH * 0.09 * smK, treeH * 0.07 * smK, "#8a4f9e", "#653a78", "#f2c94c", true);
+    drawCandyCane(px2(0.64), gY + 2, treeH * 0.13 * smK);
+    // 礼物顶上的积雪帽
+    ctx.fillStyle = "rgba(245,250,255,.92)";
+    for (const [gx, gw, gh, oy] of [[0.38, 0.17, 0.13, 0], [0.55, 0.12, 0.09, 3], [0.24, 0.1, 0.08, 5]]) {
+      const gxc = px2(gx), gyc = gY - treeH * gh * smK + oy;
+      const gww = treeH * gw * smK;
+      ctx.beginPath();
+      ctx.moveTo(gxc - gww * 0.5, gyc + 2);
+      ctx.quadraticCurveTo(gxc - gww * 0.2, gyc - treeH * 0.014, gxc, gyc - treeH * 0.008);
+      ctx.quadraticCurveTo(gxc + gww * 0.25, gyc - treeH * 0.016, gxc + gww * 0.5, gyc + 2);
+      ctx.quadraticCurveTo(gxc, gyc + treeH * 0.008, gxc - gww * 0.5, gyc + 2);
+      ctx.closePath(); ctx.fill();
+    }
+
+    /* ---- 近景雪 ---- */
+    for (const f of snow) if (f.depth >= 0.55) drawSnowFlake(f, 0.85);
+
+    /* ---- 前景松枝框景 ---- */
+    if (cornerL) {
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(cornerL, 0, H - cornerL.height);
+      ctx.drawImage(cornerR, W - cornerR.width, H - cornerR.height);
+      ctx.globalAlpha = 1;
+    }
+
+    /* ---- 烟花 ---- */
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.age++;
+      if (s.age > s.life) { sparks.splice(i, 1); continue; }
+      s.x += s.vx; s.y += s.vy;
+      s.vy += 0.035; s.vx *= 0.985; s.vy *= 0.985;
+      const k = 1 - s.age / s.life;
+      ctx.globalAlpha = k;
+      ctx.fillStyle = `rgb(${s.col[0]},${s.col[1]},${s.col[2]})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * k + 0.4, 0, TAU); ctx.fill();
+      ctx.globalAlpha = k * 0.35;
+      ctx.drawImage(SPR.spark, s.x - s.r * 3, s.y - s.r * 3, s.r * 6, s.r * 6);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+
+    /* ---- 点击绽放的照片 ---- */
+    drawPhotoBursts();
+
+    requestAnimationFrame(frame);
+  }
+
+  /* 树元素绘制：kindFilter=5 只画枝条；-1 画灯与球。固定顺序，无排序闪烁 */
+  function drawTreePass(kindFilter) {
+    const scaleK = G.scaleK;
+    for (const p of tree) {
+      if (kindFilter === 5 ? p.kind !== 5 : p.kind === 5) continue;
+      const depth = Math.max(0, Math.min(1, (p.s - 0.72) / 0.9));
+      if (p.kind === 5) {
+        const dx = p.tx - p.ax, dy = p.ty - p.ay;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2) continue;
+        const ang = Math.atan2(dy, dx);
+        const w = dist * (176 / 156);
+        const h = w * (112 / 176);
+        const lv = Math.round(depth * 7);
+        ctx.save();
+        ctx.translate(p.ax, p.ay);
+        ctx.rotate(ang);
+        ctx.drawImage(BRANCH_LEVELS[lv], -w * (10 / 176), -h * (50 / 112), w, h);
+        ctx.restore();
+      } else if (p.kind === 1) {
+        ctx.globalCompositeOperation = "lighter";
+        const a = 0.35 + 0.55 * depth;
+        drawSprite(LIGHT_SPR[p.ci], p.px, p.py, p.size * p.s * scaleK * 3.2, a);
+      } else if (p.kind === 6) {
+        // 小彩球：实时球体渲染，高光随视角移动
+        drawBall3D(p.px, p.py, p.size * p.s * scaleK * 0.95, p.ci, depth, p);
+      } else if (p.kind === 7) {
+        // 立体挂饰：实时渲染 + 绕挂点轻摆
+        const size = p.size * p.s * scaleK * 1.15;
+        const sway = Math.sin(time * 0.9 + p.phase) * 0.09;
+        ctx.save();
+        ctx.translate(p.px, p.py - size * 0.55);
+        ctx.rotate(sway);
+        if (p.ci === 0) drawBell3D(0, size * 0.55, size, depth, p);
+        else drawFlake3D(0, size * 0.55, size, depth, p);
+        ctx.restore();
+      } else {
+        // 大彩球：实时球体渲染
+        drawBall3D(p.px, p.py, p.size * p.s * scaleK * 1.05, p.ci, depth, p);
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  /* ================= 真 3D 挂饰：球面光照模型 =================
+     逐像素计算球面法线 N，Phong 光照（漫反射 N·L + 镜面反射 + 菲涅尔边缘光），
+     光源方向随树的旋转角实时变化 —— 挂件是受光的 3D 实体，不是贴图。 */
+  const BALL_COLS = [
+    [210, 45, 45],   // 红
+    [235, 180, 60],  // 金
+    [70, 130, 225],  // 蓝
+    [220, 60, 75]    // 糖纹红
+  ];
+  const SHADE_STEPS = 24;   // 光源方位离散档数（预计算缓存）
+  const SHADE_SIZE = 56;    // 着色贴图分辨率
+  const ballCache = new Map();
+
+  function shadeBall(ci, azIdx) {
+    const key = ci * 100 + azIdx;
+    let c = ballCache.get(key);
+    if (c) return c;
+    const S = SHADE_SIZE, R = S / 2 - 1, cx = S / 2, cy = S / 2;
+    c = document.createElement("canvas");
+    c.width = c.height = S;
+    const x = c.getContext("2d");
+    const img = x.createImageData(S, S);
+    const d = img.data;
+    const [br, bg, bb] = BALL_COLS[ci];
+    // 光源：随挂件方位角变化的世界光（左上前方的主光 + 固定补光）
+    const az = azIdx / SHADE_STEPS * TAU;
+    let Lx = Math.sin(az) * 0.55 - 0.45, Ly = -0.62, Lz = -0.65;
+    const Ll = Math.hypot(Lx, Ly, Lz); Lx /= Ll; Ly /= Ll; Lz /= Ll;
+    // 半程向量（视点在 -z）
+    let Hx = Lx, Hy = Ly, Hz = Lz - 1;
+    const Hl = Math.hypot(Hx, Hy, Hz); Hx /= Hl; Hy /= Hl; Hz /= Hl;
+    const gloss = ci === 1 ? 42 : 60; // 金属金球高光更宽，玻璃球更锐
+    for (let py = 0; py < S; py++) {
+      for (let px = 0; px < S; px++) {
+        const nx = (px - cx) / R, ny = (py - cy) / R;
+        const r2 = nx * nx + ny * ny;
+        const i4 = (py * S + px) * 4;
+        if (r2 > 1) { d[i4 + 3] = 0; continue; }
+        const nz = -Math.sqrt(1 - r2); // 朝向观者
+        // 漫反射
+        const diff = Math.max(0, -(nx * Lx + ny * Ly + nz * Lz));
+        // 镜面（Blinn-Phong）
+        const specDot = Math.max(0, -(nx * Hx + ny * Hy + nz * Hz));
+        const spec = Math.pow(specDot, gloss);
+        // 菲涅尔边缘冷光（环境天光）
+        const fres = Math.pow(1 + nz, 4) * 0.22;
+        // 底部雪地反光
+        const bounce = Math.max(0, ny) * Math.max(0, -nz) * 0.22;
+        const amb = 0.16;
+        let rr = br * (amb + diff * 0.85) + 255 * spec * 0.95 + 150 * fres + 185 * bounce;
+        let gg = bg * (amb + diff * 0.85) + 255 * spec * 0.95 + 185 * fres + 205 * bounce;
+        let bb2 = bb * (amb + diff * 0.85) + 255 * spec * 0.95 + 235 * fres + 235 * bounce;
+        // 糖纹：按球面经度画条纹（随法线弯曲，且在光照之后叠加受光）
+        if (ci === 3) {
+          const lon = Math.atan2(nx, -nz);
+          const stripe = Math.sin(lon * 5 + ny * 1.2);
+          if (stripe > 0.45) {
+            const k = 0.75;
+            rr = rr * (1 - k) + 245 * (amb + diff) * k + 255 * spec * 0.6;
+            gg = gg * (1 - k) + 240 * (amb + diff) * k + 255 * spec * 0.6;
+            bb2 = bb2 * (1 - k) + 235 * (amb + diff) * k + 255 * spec * 0.6;
+          }
+        }
+        d[i4] = Math.min(255, rr);
+        d[i4 + 1] = Math.min(255, gg);
+        d[i4 + 2] = Math.min(255, bb2);
+        // 完全实心：圆内全部不透明，圆外全透明，无半透明过渡带
+        d[i4 + 3] = 255;
+      }
+    }
+    x.putImageData(img, 0, 0);
+    ballCache.set(key, c);
+    return c;
+  }
+
+  // 亮度分 6 档烘焙进贴图（像素始终 alpha=255，绝无半透明）
+  const BALL_LEVELS = 6;
+  const ballLevelCache = new Map();
+  function shadeBallLevel(ci, azIdx, depth) {
+    const lv = Math.min(BALL_LEVELS - 1, Math.round(depth * (BALL_LEVELS - 1)));
+    const key = (ci * 100 + azIdx) * 10 + lv;
+    let c = ballLevelCache.get(key);
+    if (c) return c;
+    const src = shadeBall(ci, azIdx);
+    c = document.createElement("canvas");
+    c.width = c.height = src.width;
+    const x = c.getContext("2d");
+    // 在离屏画布内压暗（source-atop 只影响球体像素，alpha 保持 255）
+    x.filter = `brightness(${0.62 + lv * (0.38 / (BALL_LEVELS - 1))})`;
+    x.drawImage(src, 0, 0);
+    ballLevelCache.set(key, c);
+    return c;
+  }
+
+  function drawBall3D(x, y, R, ci, depth, p) {
+    if (R < 0.7) return;
+    const az = p.a + rot;
+    const azIdx = ((Math.round(az / TAU * SHADE_STEPS) % SHADE_STEPS) + SHADE_STEPS) % SHADE_STEPS;
+    const spr = shadeBall(ci, azIdx);
+    ctx.save();
+    // 落在枝叶上的软阴影
+    if (R > 3) {
+      ctx.fillStyle = `rgba(6,16,10,${0.32 * depth})`;
+      ctx.beginPath(); ctx.ellipse(x + R * 0.18, y + R * 0.92, R * 0.85, R * 0.3, 0, 0, TAU); ctx.fill();
+    }
+    // 单张实心贴图直接绘制：明暗已烘焙进像素，全程 alpha=1
+    ctx.drawImage(shadeBallLevel(ci, azIdx, depth), x - R, y - R, R * 2, R * 2);
+    // 金色吊帽 + 挂环（圆柱体渐变）
+    if (R > 3.2) {
+      const capG = ctx.createLinearGradient(x - R * 0.2, 0, x + R * 0.2, 0);
+      capG.addColorStop(0, "#7a5818"); capG.addColorStop(.45, "#f0cd78");
+      capG.addColorStop(.6, "#ffe9ac"); capG.addColorStop(1, "#7a5818");
+      ctx.fillStyle = capG;
+      ctx.fillRect(x - R * 0.18, y - R - R * 0.26, R * 0.36, R * 0.28);
+      ctx.strokeStyle = "#d8b25e";
+      ctx.lineWidth = Math.max(0.7, R * 0.07);
+      ctx.beginPath(); ctx.arc(x, y - R - R * 0.36, R * 0.11, 0, TAU); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 铃铛 3D：金属旋成体。逐列计算圆柱法线受光，口沿双层椭圆显壁厚 */
+  function drawBell3D(x, y, S, depth, p) {
+    if (S < 3) return;
+    const dim = 0.85 + 0.15 * depth;
+    const az = p.a + rot;
+    const R = S * 0.42;
+    const lit = Math.sin(az) * 0.6 - 0.35; // 光源相对方位 -1..1
+    ctx.save();
+    // 挂绳
+    ctx.strokeStyle = `rgba(200,162,78,${dim})`;
+    ctx.lineWidth = Math.max(0.8, S * 0.03);
+    ctx.beginPath(); ctx.moveTo(x, y - S * 0.62); ctx.lineTo(x, y - R * 1.02); ctx.stroke();
+    // 铃身：逐竖条着色（圆柱面法线 nx = 条带位置，受光 = N·L）
+    const strips = 22;
+    const topY = yy => y - R * 1.05;
+    const widthAt = f => { // f: 0(顶)..1(口)，铃形轮廓
+      return R * (0.3 + 0.7 * Math.pow(f, 1.6));
+    };
+    for (let i = 0; i < strips; i++) {
+      const u = (i + 0.5) / strips * 2 - 1; // -1..1 横向位置
+      const nx = u, nz = -Math.sqrt(Math.max(0, 1 - u * u));
+      const Lx = lit, Lz = -0.75;
+      const diff = Math.max(0, -(nx * Lx + nz * Lz) / Math.hypot(Lx, Lz));
+      const spec = Math.pow(diff, 14);
+      const base = 0.2 + diff * 0.8;
+      const rr = Math.min(255, 235 * base + 255 * spec * 0.7);
+      const gg = Math.min(255, 185 * base + 250 * spec * 0.7);
+      const bb = Math.min(255, 90 * base + 220 * spec * 0.6);
+      ctx.fillStyle = `rgba(${rr | 0},${gg | 0},${bb | 0},${dim})`;
+      // 该竖条的铃形切片
+      ctx.beginPath();
+      const steps = 10;
+      for (let k = 0; k <= steps; k++) {
+        const f = k / steps;
+        const w = widthAt(f);
+        const yy = topY() + f * R * 1.8;
+        const xx = x + u * w;
+        k === 0 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy);
+      }
+      for (let k = steps; k >= 0; k--) {
+        const f = k / steps;
+        const w = widthAt(f);
+        const u2 = Math.min(1, (i + 1) / strips * 2 - 1);
+        ctx.lineTo(x + u2 * w, topY() + f * R * 1.8);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    // 口沿：外唇亮椭圆 + 内腔暗椭圆（壁厚）
+    const mouthY = topY() + R * 1.8;
+    ctx.fillStyle = `rgba(150,105,35,${dim})`;
+    ctx.beginPath(); ctx.ellipse(x, mouthY, R, R * 0.3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(48,30,8,${dim})`;
+    ctx.beginPath(); ctx.ellipse(x, mouthY, R * 0.8, R * 0.21, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(255,228,150,${0.85 * dim})`;
+    ctx.lineWidth = Math.max(0.8, R * 0.08);
+    ctx.beginPath(); ctx.ellipse(x, mouthY, R, R * 0.3, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+    // 铃锤
+    const cy2 = mouthY + R * 0.24;
+    const gr = ctx.createRadialGradient(x + lit * R * 0.08 - R * 0.05, cy2 - R * 0.07, R * 0.02, x, cy2, R * 0.2);
+    gr.addColorStop(0, `rgba(255,238,180,${dim})`);
+    gr.addColorStop(1, `rgba(120,80,25,${dim})`);
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, cy2, R * 0.18, 0, TAU); ctx.fill();
+    // 顶结
+    ctx.fillStyle = `rgba(194,58,51,${dim})`;
+    ctx.beginPath(); ctx.ellipse(x - R * 0.28, y - R * 1.14, R * 0.28, R * 0.17, -0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + R * 0.28, y - R * 1.14, R * 0.28, R * 0.17, 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(142,38,32,${dim})`;
+    ctx.beginPath(); ctx.arc(x, y - R * 1.14, R * 0.11, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  /* 雪花 3D：绕竖轴旋转的双面冰晶。宽度随 cos(自转角) 透视收缩，
+     正面亮背面暗，带偏移厚度层与中心冰珠 */
+  function drawFlake3D(x, y, S, depth, p) {
+    if (S < 3) return;
+    const dim = 0.85 + 0.15 * depth;
+    const R = S * 0.46;
+    const spin = p.a + rot * 1.4 + p.phase;   // 持续自转
+    const cosS = Math.cos(spin);
+    const squash = Math.max(0.18, Math.abs(cosS)); // 透视宽度
+    const facing = cosS >= 0 ? 1 : 0.9;      // 背面稍暗
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `rgba(200,162,78,${dim})`;
+    ctx.lineWidth = Math.max(0.8, S * 0.025);
+    ctx.beginPath(); ctx.moveTo(0, -S * 0.62); ctx.lineTo(0, -R * 1.02); ctx.stroke();
+    ctx.scale(squash, 1);
+    ctx.lineCap = "round";
+    const bright = dim * facing;
+    // 厚度层（侧面）
+    const off = R * 0.08 * (1 - squash + 0.3);
+    ctx.strokeStyle = `rgba(96,135,180,${0.85 * dim})`;
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 - Math.PI / 2;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      ctx.lineWidth = R * 0.17;
+      ctx.beginPath(); ctx.moveTo(off, off); ctx.lineTo(dx * R + off, dy * R + off); ctx.stroke();
+      ctx.lineWidth = R * 0.1;
+      for (const f of [0.5, 0.75]) {
+        const bx = dx * R * f + off, by = dy * R * f + off;
+        for (const sgn of [-1, 1]) {
+          const ba = a + sgn * 0.75;
+          ctx.beginPath(); ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(ba) * R * 0.28, by + Math.sin(ba) * R * 0.28); ctx.stroke();
+        }
+      }
+    }
+    // 正面冰枝
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 - Math.PI / 2;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const lg = ctx.createLinearGradient(0, 0, dx * R, dy * R);
+      lg.addColorStop(0, `rgba(255,255,255,${bright})`);
+      lg.addColorStop(.6, `rgba(219,234,254,${bright})`);
+      lg.addColorStop(1, `rgba(150,192,230,${bright})`);
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = R * 0.15;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * R, dy * R); ctx.stroke();
+      ctx.lineWidth = R * 0.085;
+      for (const f of [0.5, 0.75]) {
+        const bx = dx * R * f, by = dy * R * f;
+        for (const sgn of [-1, 1]) {
+          const ba = a + sgn * 0.75;
+          ctx.beginPath(); ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(ba) * R * 0.28, by + Math.sin(ba) * R * 0.28); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * bright})`;
+      ctx.lineWidth = R * 0.045;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * R * 0.88, dy * R * 0.88); ctx.stroke();
+    }
+    const gr = ctx.createRadialGradient(-R * 0.05, -R * 0.05, R * 0.02, 0, 0, R * 0.18);
+    gr.addColorStop(0, `rgba(255,255,255,${bright})`);
+    gr.addColorStop(1, `rgba(150,190,225,${bright})`);
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.16, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  /* 灯线分段绘制：back=true 画远侧（暗），false 画近侧（亮） */
+  function drawWire(pts, back) {
+    ctx.lineCap = "round";
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const isBack = (a.z + b.z) / 2 > 0;
+      if (isBack !== back) continue;
+      const depth = Math.max(0, Math.min(1, ((a.s + b.s) / 2 - 0.72) / 0.9));
+      ctx.strokeStyle = back
+        ? `rgba(200,160,90,${0.10 + depth * 0.1})`
+        : `rgba(255,215,140,${0.25 + depth * 0.35})`;
+      ctx.lineWidth = (back ? 0.8 : 1.3) * G.scaleK * (a.s + b.s) / 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  function drawSnowFlake(f, alpha) {
+    f.y += f.vy;
+    f.x += Math.sin(time * f.sway + f.phase) * 0.4 + 0.12;
+    f.rot += f.vr;
+    if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+    if (f.x > W + 8) f.x = -8;
+    const a = alpha * (0.4 + f.depth * 0.6);
+    if (f.depth > 0.86 && f.r > 2.1) {
+      const size = f.r * 7;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.drawImage(SPR.flake[f.fi], -size/2, -size/2, size, size);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  requestAnimationFrame(frame);
+
+  /* ================= 音乐盒：铃儿响叮当（高音区钢片琴音色） =================
+     音乐盒特征：清脆起音 + 长乐音衰减 + 金属泛音(约4倍频) + 高八度演奏 */
+  const NOTE = {
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.26, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+    C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, G6: 1567.98, A6: 1760.00, C7: 2093.00
+  };
+  // 铃儿响叮当：副歌 + 主歌 完整两段（高八度音乐盒音区），单位=拍
+  const MELODY = [
+    // ---- 副歌 Jingle bells, jingle bells ----
+    ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+    // Oh what fun...
+    ["F5",1],["F5",1],["F5",1.5],["F5",.5],
+    ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+    ["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+    // 副歌重复
+    ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+    ["F5",1],["F5",1],["F5",1.5],["F5",.5],
+    ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+    ["G5",1],["G5",1],["F5",1],["D5",1],["C5",4],
+    ["R",2],
+    // ---- 主歌 Dashing through the snow ----
+    ["G4",1],["E5",1],["D5",1],["C5",1],["G4",3],["R",1],
+    ["G4",1],["E5",1],["D5",1],["C5",1],["A4",3],["R",1],
+    ["A4",1],["F5",1],["E5",1],["D5",1],["B4",3],["R",1],
+    ["G5",1],["G5",1],["F5",1],["D5",1],["E5",3],["R",1],
+    // in a one-horse open sleigh
+    ["G4",1],["E5",1],["D5",1],["C5",1],["G4",3],["R",1],
+    ["G4",1],["E5",1],["D5",1],["C5",1],["A4",3],["R",1],
+    ["A4",1],["F5",1],["E5",1],["D5",1],
+    ["G5",1],["G5",1],["G5",1],["G5",1],
+    ["A5",1],["G5",1],["F5",1],["D5",1],["C5",3],["G5",1],
+    ["R",2]
+  ];
+  // 第二遍的低声部琶音伴奏（音乐盒低音梳齿，C/F/G 和弦分解）
+  const ACCOMP = [
+    ["C5",0],["E5",.5],["G5",1],["E5",1.5],
+    ["C5",4],["E5",4.5],["G5",5],["E5",5.5],
+    ["C5",8],["E5",8.5],["G5",9],["E5",9.5],
+    ["F4",12],["A4",12.5],["C5",13],["A4",13.5],
+    ["C5",16],["E5",16.5],["G5",17],["E5",17.5],
+    ["G4",20],["B4",20.5],["D5",21],["B4",21.5],
+    ["C5",24],["E5",24.5],["G5",25],["E5",25.5],
+    ["C5",28],["E5",28.5],["G5",29],["E5",29.5],
+    ["F4",32],["A4",32.5],["C5",33],["A4",33.5],
+    ["C5",36],["E5",36.5],["G5",37],["E5",37.5],
+    ["G4",40],["B4",40.5],["D5",41],["F5",41.5],
+    ["C5",44],["E5",44.5],["G5",45],["C6",45.5]
+  ];
+  const BEAT = 0.32; // 欢快的 4/4 拍，一遍约 45 秒
+  let audioCtx = null, master = null, musicTimer = null, playing = false, passCount = 0;
+  const btn = document.getElementById("musicBtn");
+
+  /* 钢片琴/音乐盒单音：基频 + 4倍金属泛音 + 微弱失谐泛音，长衰减 */
+  function musicBox(freq, t, vel) {
+    const decay = 3.0; // 音乐盒长乐音，余韵袅袅
+    const o1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
+    o1.type = "sine"; o1.frequency.value = freq;
+    g1.gain.setValueAtTime(0, t);
+    g1.gain.linearRampToValueAtTime(0.42 * vel, t + 0.003);
+    g1.gain.exponentialRampToValueAtTime(0.0006, t + decay);
+    o1.connect(g1); g1.connect(master);
+    o1.start(t); o1.stop(t + decay + 0.05);
+    // 微弱失谐副簧片（真实音乐盒梳齿的合唱感）
+    const od = audioCtx.createOscillator(), gd = audioCtx.createGain();
+    od.type = "sine"; od.frequency.value = freq * 1.003;
+    gd.gain.setValueAtTime(0, t);
+    gd.gain.linearRampToValueAtTime(0.14 * vel, t + 0.004);
+    gd.gain.exponentialRampToValueAtTime(0.0005, t + decay * 0.8);
+    od.connect(gd); gd.connect(master);
+    od.start(t); od.stop(t + decay);
+    // 金属泛音（钢片梳齿的非整数倍频，音乐盒音色的灵魂）
+    const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+    o2.type = "sine"; o2.frequency.value = freq * 4.02;
+    g2.gain.setValueAtTime(0, t);
+    g2.gain.linearRampToValueAtTime(0.13 * vel, t + 0.002);
+    g2.gain.exponentialRampToValueAtTime(0.0005, t + 0.9);
+    o2.connect(g2); g2.connect(master);
+    o2.start(t); o2.stop(t + 1.0);
+    // 敲击瞬态（极短的高频"叮"）
+    const o3 = audioCtx.createOscillator(), g3 = audioCtx.createGain();
+    o3.type = "sine"; o3.frequency.value = Math.min(9000, freq * 6.3);
+    g3.gain.setValueAtTime(0, t);
+    g3.gain.linearRampToValueAtTime(0.05 * vel, t + 0.001);
+    g3.gain.exponentialRampToValueAtTime(0.0004, t + 0.09);
+    o3.connect(g3); g3.connect(master);
+    o3.start(t); o3.stop(t + 0.12);
+  }
+
+  function schedulePass() {
+    if (!playing) return;
+    const t0 = audioCtx.currentTime + 0.1;
+    let t = t0, total = 0;
+    for (const [n, d] of MELODY) {
+      const dur = d * BEAT;
+      if (n !== "R") musicBox(NOTE[n] * 2, t, 1); // 再升八度：E6 起，最高 A6，典型音乐盒音区
+      t += dur; total += dur;
+    }
+    // 偶数遍加琶音伴奏，两遍约 80 秒不重样
+    if (passCount % 2 === 1) {
+      for (const [n, off] of ACCOMP) {
+        musicBox(NOTE[n], t0 + off * BEAT, 0.35);
+      }
+    }
+    passCount++;
+    musicTimer = setTimeout(schedulePass, (total + 1.2) * 1000);
+  }
+
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      master = audioCtx.createGain();
+      master.gain.value = 0;
+      // 轻柔回声，让铃声更有空间感
+      const delay = audioCtx.createDelay(0.6);
+      delay.delayTime.value = 0.27;
+      const fb = audioCtx.createGain(); fb.gain.value = 0.24;
+      const wet = audioCtx.createGain(); wet.gain.value = 0.18;
+      master.connect(audioCtx.destination);
+      master.connect(delay); delay.connect(fb); fb.connect(delay);
+      delay.connect(wet); wet.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    playing = !playing;
+    if (playing) {
+      master.gain.cancelScheduledValues(audioCtx.currentTime);
+      master.gain.linearRampToValueAtTime(0.22, audioCtx.currentTime + 0.3);
+      passCount = 0;
+      schedulePass();
+      btn.textContent = "♫ 暂停音乐";
+      btn.classList.add("on");
+    } else {
+      clearTimeout(musicTimer);
+      master.gain.cancelScheduledValues(audioCtx.currentTime);
+      master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.25);
+      btn.textContent = "♪ 播放音乐";
+      btn.classList.remove("on");
+    }
+  });
+})();
+</script>
+</body>
+</html>
